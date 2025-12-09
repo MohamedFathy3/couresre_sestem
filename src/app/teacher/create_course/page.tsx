@@ -32,7 +32,7 @@ export default function AddCoursePage() {
     description: '',
     stage_id: '',
     subject_id: '',
-    curriculum_id:'',
+    curricula_id:'',
     country_id: '',
     original_price: '',
     discount: '',
@@ -355,8 +355,8 @@ export default function AddCoursePage() {
  <div>
                   <label className="block text-sm font-medium text-gray-700 mb-3">المنهج *</label>
                   <select
-                    name="curriculum_id"
-                    value={formData.curriculum_id}
+                    name="curricula_id"
+                    value={formData.curricula_id}
                     onChange={handleInputChange}
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"

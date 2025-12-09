@@ -977,12 +977,7 @@ export default function CoursesPage() {
                 </button>
               </div>
 
-              <Link href="/teacher/courses/create">
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2">
-                  <FiPlus />
-                  إنشاء كورس جديد
-                </button>
-              </Link>
+              
             </div>
           </div>
         </div>
@@ -1338,7 +1333,7 @@ export default function CoursesPage() {
                       <td className="p-4">
                         
                           <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
-                            {course.curricula.name}
+                            {course.curricula?.name}
                           </span>
                         
                           
