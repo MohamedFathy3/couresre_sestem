@@ -47,6 +47,7 @@ const FileIcon = ({ fileType }: { fileType?: string }) => {
   if (fileType.includes('image')) return <FiImage className="w-6 h-6 text-blue-500" />
   if (fileType.includes('video')) return <FiVideo className="w-6 h-6 text-purple-500" />
   if (fileType.includes('pdf')) return <FiFileText className="w-6 h-6 text-red-500" />
+  if (fileType.includes('docx')) return <FiFileText className="w-6 h-6 text-red-500" />
   
   return <FiFile className="w-6 h-6 text-gray-400" />
 }

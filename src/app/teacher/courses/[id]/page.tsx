@@ -235,7 +235,7 @@ function getFileName(path: string): string {
 }
 
 function getFileExtension(path: string): string {
-  return path.split('.').pop()?.toLowerCase() || 'file';
+  return path?.split('.').pop()?.toLowerCase() || 'file';
 }
 
 export default function CourseDetailsPage({ params }: { params: { id: string } }) {
@@ -441,7 +441,7 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
                 </div>
               </div>
  
-        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 shadow-lg">
+        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 mb-10 shadow-lg">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">

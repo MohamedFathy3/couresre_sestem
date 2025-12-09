@@ -30,7 +30,6 @@ interface FileWithPreview {
   preview: string
 }
 
-// Video Modal Component - محسن ومحول للون الأبيض
 const VideoModal = ({ isOpen, onClose, videoUrl, title, detail }: { 
   isOpen: boolean; 
   onClose: () => void; 
@@ -331,22 +330,14 @@ const renderContent = (detail: CourseDetail) => {
             </div>
           </div>
           <div className="flex gap-2">
-            <button
-              onClick={() => {
-               
-              }}
-              className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-            >
-              <FiEye />
-              معاينة
-            </button>
+           
             <a
               href={pdfUrl}
               download
               className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
             >
               <FiDownload />
-              تحميل
+             تحميل 
             </a>
           </div>
         </div>
@@ -424,7 +415,7 @@ const renderContent = (detail: CourseDetail) => {
               <FiFileText className="text-white text-xl" />
             </div>
             <div>
-              <div className="text-gray-800 font-medium">{fileName}</div>
+              <div className="text-gray-800 font-medium">درس</div>
               <div className="text-blue-600 text-sm">{fileExtension.toUpperCase()} ملف</div>
             </div>
           </div>
@@ -942,7 +933,7 @@ export default function CourseDetailsPage() {
                 </div>
 
                 {/* نوع المحتوى */}
-                <div>
+                {/* <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">نوع المحتوى</label>
                   <select
                     value={newDetail.content_type}
@@ -953,10 +944,10 @@ export default function CourseDetailsPage() {
                     <option value="video">فيديو</option>
                     <option value="zoom">Zoom</option>
                   </select>
-                </div>
+                </div> */}
 
                 {/* رابط المحتوى */}
-                <div>
+                {/* <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">رابط المحتوى</label>
                   <input
                     type="url"
@@ -965,10 +956,10 @@ export default function CourseDetailsPage() {
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
                     placeholder="https://example.com"
                   />
-                </div>
+                </div> */}
 
                 {/* حقول التاريخ والوقت لـ Zoom */}
-                {newDetail.content_type === 'zoom' && (
+                {/* {newDetail.content_type === 'zoom' && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
@@ -997,7 +988,7 @@ export default function CourseDetailsPage() {
                       />
                     </div>
                   </div>
-                )}
+                )} */}
 
                 {/* رفع ملفات متعددة */}
                 <div>

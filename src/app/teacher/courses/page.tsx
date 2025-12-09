@@ -25,7 +25,9 @@ interface Course {
   what_you_will_learn: string
   semester: string
   currency: string
-  
+  curricula:{
+    name:string
+  }
   curriculum: {
     id: number
     name: string
@@ -63,7 +65,7 @@ type UpdateCoursePayload = {
   stage_id: string
   subject_id: string
   country_id: string
-  curriculum_id: string
+  curricula_id: string
   price: string
   discount: string
   original_price: string
@@ -120,7 +122,7 @@ const CourseModal = ({
     stage_id: '',
     subject_id: '',
     country_id: '',
-    curriculum_id: '',
+    curricula_id: '',
     price: '',
     discount: '',
     original_price: '',
@@ -142,7 +144,7 @@ const CourseModal = ({
         stage_id: course.stage?.id?.toString() || '',
         subject_id: course.subject?.id?.toString() || '',
         country_id: course.country?.id?.toString() || '',
-        curriculum_id: course.curriculum?.id?.toString() || '',
+        curricula_id: course.curriculum?.id?.toString() || '',
         price: course.price || '',
         semester: course.semester || '',
         discount: course.discount || '',
@@ -412,8 +414,8 @@ const CourseModal = ({
             <div>
               <label className="block text-sm font-medium mb-2 text-gray-700">المنهج الدراسي</label>
               <select
-                name="curriculum_id"
-                value={formData.curriculum_id}
+                name="curricula_id"
+                value={formData.curricula_id}
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               >
@@ -424,8 +426,8 @@ const CourseModal = ({
                   </option>
                 ))}
               </select>
-              {errors.curriculum_id && (
-                <p className="text-red-500 text-sm mt-1">{errors.curriculum_id.join(', ')}</p>
+              {errors.curricula_id && (
+                <p className="text-red-500 text-sm mt-1">{errors.curricula_id.join(', ')}</p>
               )}
             </div>
 
@@ -1305,13 +1307,7 @@ export default function CoursesPage() {
                           <div>
                             <p className="font-medium text-gray-800 text-sm">{course.title}</p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className={`px-2 py-1 rounded-full text-xs ${
-                                course.type === 'online' 
-                                  ? 'bg-green-100 text-green-800' 
-                                  : 'bg-blue-100 text-blue-800'
-                              }`}>
-                                {course.type === 'online' ? 'اونلاين' : 'مسجل'}
-                              </span>
+                            
                               <span className={`px-2 py-1 rounded-full text-xs ${
                                 course.semester === 'one' 
                                   ? 'bg-purple-100 text-purple-800' 
@@ -1340,13 +1336,13 @@ export default function CoursesPage() {
                         <span className="text-gray-700 text-sm">{course.subject?.name}</span>
                       </td>
                       <td className="p-4">
-                        {course.curriculum ? (
+                        
                           <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
-                            {course.curriculum.name}
+                            {course.curricula.name}
                           </span>
-                        ) : (
-                          <span className="text-gray-400 text-xs">-</span>
-                        )}
+                        
+                          
+                       
                       </td>
                       <td className="p-4">
                         {course.file_path ? (
