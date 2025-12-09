@@ -308,9 +308,10 @@ const handleZoomLink = (url: string, title: string) => {
   }
 };
 
-// دالة محسنة لعرض المحتوى مع دعم PDF
-// دالة محسنة لعرض المحتوى مع دعم الملفات المرفقة
-const renderContent = (detail: CourseDetail) => {
+const renderContent = (
+  detail: CourseDetail, 
+  onOpenPDFModal: (url: string, title: string) => void
+) => {
   const videoType = getVideoType(detail.content_link);
   const isZoom = detail.content_type === 'zoom';
   const hasFile = !!detail.file_path;
@@ -388,13 +389,7 @@ const renderContent = (detail: CourseDetail) => {
               {isPDF ? (
                 <>
                   <button
-                    onClick={() => {
-                      setSelectedPDF({ 
-                        url: detail.file_path || '', 
-                        title: detail.title 
-                      });
-                      setIsPDFModalOpen(true);
-                    }}
+                    onClick={() => onOpenPDFModal(detail.file_path || '', detail.title)}
                     className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                   >
                     <FiEye />
@@ -471,6 +466,11 @@ export default function CourseDetailsPage() {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false)
   
+  const handleOpenPDF = (pdfUrl: string, title: string) => {
+  setSelectedPDF({ url: pdfUrl, title });
+  setIsPDFModalOpen(true);
+};
+
   const [newDetail, setNewDetail] = useState({
     course_id: courseId || '',
     title: '',
@@ -901,7 +901,7 @@ const handleDelete = async (id: number) => {
                       </div>
                       
                       {/* عرض المحتوى */}
-                      {renderContent(detail)}
+{renderContent(detail, handleOpenPDF)}
                       
                       {/* زر التشغيل للفيديوهات */}
                       {detail.content_link && !detail.content_link.includes('zoom.us') && getVideoType(detail.content_link) !== 'file' && getFileExtension(detail.content_link) !== 'pdf' && (
