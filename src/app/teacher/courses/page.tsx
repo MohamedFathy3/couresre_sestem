@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { FiEdit, FiTrash2, FiEye, FiPlus, FiSearch, FiVideo, FiFileText, FiDollarSign, FiUsers, FiBook, FiFilter, FiChevronDown, FiChevronUp, FiX, FiImage } from 'react-icons/fi'
+import { FiEdit, FiTrash2, FiEye, FiPlus, FiSearch, FiVideo, FiFileText, FiDollarSign, FiUsers, FiBook, FiFilter, FiChevronDown, FiChevronUp, FiX, FiImage, FiFile, FiDownload } from 'react-icons/fi'
 import { ToastContainer, toast } from 'react-toastify'
 import Layout from '@/components/Layoutteacher'
 import Cookies from 'js-cookie'
@@ -16,12 +16,21 @@ interface Course {
   discount: string
   original_price: string
   image: string
+  file_path: string | null
   views_count: number
   subscribers_count: number
   active: boolean
   content_link: string
   intro_video_url: string
   what_you_will_learn: string
+  semester: string
+  currency: string
+  
+  curriculum: {
+    id: number
+    name: string
+    image?: string
+  } | null
   teacher: {
     id: number
     name: string
@@ -39,6 +48,7 @@ interface Course {
     id: number
     name: string
   }
+  created_at: string
 }
 
 declare global {
@@ -53,13 +63,36 @@ type UpdateCoursePayload = {
   stage_id: string
   subject_id: string
   country_id: string
-  type: string
+  curriculum_id: string
   price: string
   discount: string
   original_price: string
   what_you_will_learn: string
-  intro_video_url: string
   image?: File | null
+  file?: File | null
+  semester: string
+}
+
+interface Stage {
+  id: number
+  name: string
+}
+
+interface Subject {
+  id: number
+  name: string
+}
+
+interface Country {
+  id: number
+  name: string
+}
+
+interface Curriculum {
+  id: number
+  name: string
+  image?: string
+  active: boolean
 }
 
 const CourseModal = ({
@@ -69,18 +102,17 @@ const CourseModal = ({
   onUpdate,
   stages,
   subjects,
-  countries
+  countries,
+  curriculums
 }: {
   course: Course | null
   isOpen: boolean
   onClose: () => void
   onUpdate: (courseId: number, data: UpdateCoursePayload) => Promise<void>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  stages: any[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  subjects: any[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  countries: any[]
+  stages: Stage[]
+  subjects: Subject[]
+  countries: Country[]
+  curriculums: Curriculum[]
 }) => {
   const [formData, setFormData] = useState<UpdateCoursePayload>({
     title: '',
@@ -88,16 +120,19 @@ const CourseModal = ({
     stage_id: '',
     subject_id: '',
     country_id: '',
-    type: '',
+    curriculum_id: '',
     price: '',
     discount: '',
     original_price: '',
     what_you_will_learn: '',
-    intro_video_url: '',
-    image: null
+    image: null,
+    file: null,
+    semester: 'one',
   })
 
   const [errors, setErrors] = useState<{ [key: string]: string[] }>({})
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   useEffect(() => {
     if (course) {
@@ -107,15 +142,18 @@ const CourseModal = ({
         stage_id: course.stage?.id?.toString() || '',
         subject_id: course.subject?.id?.toString() || '',
         country_id: course.country?.id?.toString() || '',
-        type: course.type || '',
+        curriculum_id: course.curriculum?.id?.toString() || '',
         price: course.price || '',
+        semester: course.semester || '',
         discount: course.discount || '',
         original_price: course.original_price || '',
         what_you_will_learn: course.what_you_will_learn || '',
-        intro_video_url: course.intro_video_url || '',
-        image: null
+        image: null,
+        file: null
       })
       setErrors({})
+      setImagePreview(course.image || null)
+      setSelectedFile(null)
     }
   }, [course])
 
@@ -131,10 +169,28 @@ const CourseModal = ({
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0]
       setFormData(prev => ({
         ...prev,
-        image: e.target.files![0]
+        image: file
       }))
+      
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0]
+      setFormData(prev => ({
+        ...prev,
+        file: file
+      }))
+      setSelectedFile(file)
     }
   }
 
@@ -159,11 +215,42 @@ const CourseModal = ({
     }
   }
 
+  // دالة للحصول على الأيقونة المناسبة لنوع الملف
+  const getFileIcon = (fileName: string) => {
+    const extension = fileName.split('.').pop()?.toLowerCase()
+    
+    switch(extension) {
+      case 'pdf':
+        return <FiFileText size={24} className="text-red-500" />
+      case 'doc':
+      case 'docx':
+        return <FiFileText size={24} className="text-blue-500" />
+      case 'xls':
+      case 'xlsx':
+        return <FiFileText size={24} className="text-green-500" />
+      case 'ppt':
+      case 'pptx':
+        return <FiFileText size={24} className="text-orange-500" />
+      case 'zip':
+      case 'rar':
+      case '7z':
+        return <FiFile size={24} className="text-purple-500" />
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+      case 'bmp':
+        return <FiImage size={24} className="text-pink-500" />
+      default:
+        return <FiFile size={24} className="text-gray-500" />
+    }
+  }
+
   if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+      <div className="bg-white rounded-2xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
           <h2 className="text-2xl font-bold text-gray-800">تعديل الكورس</h2>
           <button 
@@ -177,7 +264,7 @@ const CourseModal = ({
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">عنوان الكورس</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">عنوان الكورس *</label>
               <input
                 type="text"
                 name="title"
@@ -192,7 +279,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الأصلي</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الأصلي *</label>
               <input
                 type="number"
                 name="original_price"
@@ -200,6 +287,8 @@ const CourseModal = ({
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
+                min="0"
+                step="0.01"
               />
               {errors.original_price && (
                 <p className="text-red-500 text-sm mt-1">{errors.original_price.join(', ')}</p>
@@ -207,7 +296,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الحالي</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الحالي *</label>
               <input
                 type="number"
                 name="price"
@@ -215,6 +304,8 @@ const CourseModal = ({
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
+                min="0"
+                step="0.01"
               />
               {errors.price && (
                 <p className="text-red-500 text-sm mt-1">{errors.price.join(', ')}</p>
@@ -222,7 +313,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">الخصم (%)</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">الخصم (%) *</label>
               <input
                 type="number"
                 name="discount"
@@ -230,6 +321,8 @@ const CourseModal = ({
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
+                min="0"
+                max="100"
               />
               {errors.discount && (
                 <p className="text-red-500 text-sm mt-1">{errors.discount.join(', ')}</p>
@@ -237,25 +330,24 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">النوع</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">الترم الدراسي *</label>
               <select
-                name="type"
-                value={formData.type}
+                name="semester"
+                value={formData.semester}
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="">اختر النوع</option>
-                <option value="online">اونلاين</option>
-                <option value="recorded">مسجل</option>
+                <option value="one">الفصل الدراسي الأول</option>
+                <option value="two">الفصل الدراسي الثاني</option>
               </select>
-              {errors.type && (
-                <p className="text-red-500 text-sm mt-1">{errors.type.join(', ')}</p>
+              {errors.semester && (
+                <p className="text-red-500 text-sm mt-1">{errors.semester.join(', ')}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">المرحلة</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">المرحلة *</label>
               <select
                 name="stage_id"
                 value={formData.stage_id}
@@ -276,7 +368,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">المادة</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">المادة *</label>
               <select
                 name="subject_id"
                 value={formData.subject_id}
@@ -297,7 +389,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">البلد</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">البلد *</label>
               <select
                 name="country_id"
                 value={formData.country_id}
@@ -317,8 +409,28 @@ const CourseModal = ({
               )}
             </div>
 
+            <div>
+              <label className="block text-sm font-medium mb-2 text-gray-700">المنهج الدراسي</label>
+              <select
+                name="curriculum_id"
+                value={formData.curriculum_id}
+                onChange={handleChange}
+                className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              >
+                <option value="">اختر المنهج (اختياري)</option>
+                {curriculums.map((curriculum) => (
+                  <option key={curriculum.id} value={curriculum.id}>
+                    {curriculum.name}
+                  </option>
+                ))}
+              </select>
+              {errors.curriculum_id && (
+                <p className="text-red-500 text-sm mt-1">{errors.curriculum_id.join(', ')}</p>
+              )}
+            </div>
+
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">الوصف</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">الوصف *</label>
               <textarea
                 name="description"
                 value={formData.description}
@@ -347,44 +459,145 @@ const CourseModal = ({
               )}
             </div>
 
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">رابط الفيديو التعريفي</label>
-              <input
-                type="url"
-                name="intro_video_url"
-                value={formData.intro_video_url}
-                onChange={handleChange}
-                className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                placeholder="https://youtube.com/..."
-              />
-              {errors.intro_video_url && (
-                <p className="text-red-500 text-sm mt-1">{errors.intro_video_url.join(', ')}</p>
-              )}
-            </div>
-
+            {/* صورة الكورس */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-2 text-gray-700">صورة الكورس</label>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                    className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                  />
-                </div>
-                {course?.image && (
-                  <div className="w-16 h-16 rounded-lg overflow-hidden border border-gray-300">
-                    <img 
-                      src={course.image} 
-                      alt="صورة الكورس الحالية" 
-                      className="w-full h-full object-cover"
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                      id="course-image-input"
                     />
+                    <label htmlFor="course-image-input" className="cursor-pointer block">
+                      <div className="text-center">
+                        <p className="text-gray-600 text-sm">انقر لرفع صورة جديدة</p>
+                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG - الحد الأقصى 10MB</p>
+                      </div>
+                    </label>
                   </div>
-                )}
+                </div>
+                
+                <div className="md:w-1/3">
+                  <p className="text-sm font-medium mb-2 text-gray-700">المعاينة:</p>
+                  {imagePreview ? (
+                    <div className="relative">
+                      <img 
+                        src={imagePreview} 
+                        alt="معاينة الصورة" 
+                        className="w-full h-40 object-cover rounded-lg border border-gray-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, image: null }))
+                          setImagePreview(null)
+                        }}
+                        className="absolute top-2 left-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600 transition-colors"
+                      >
+                        <FiX size={14} />
+                      </button>
+                    </div>
+                  ) : course?.image ? (
+                    <div className="relative">
+                      <img 
+                        src={course.image} 
+                        alt="الصورة الحالية" 
+                        className="w-full h-40 object-cover rounded-lg border border-gray-300"
+                      />
+                      <p className="text-xs text-gray-500 mt-1 text-center">الصورة الحالية</p>
+                    </div>
+                  ) : (
+                    <div className="w-full h-40 bg-gray-100 rounded-lg border border-gray-300 flex items-center justify-center">
+                      <FiImage className="text-3xl text-gray-400" />
+                    </div>
+                  )}
+                </div>
               </div>
               {errors.image && (
                 <p className="text-red-500 text-sm mt-1">{errors.image.join(', ')}</p>
+              )}
+            </div>
+
+            {/* ملف الكورس */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium mb-2 text-gray-700">ملف الكورس</label>
+              <div className="flex flex-col md:flex-row items-start gap-6">
+                <div className="flex-1">
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
+                    <input
+                      type="file"
+                      onChange={handleFileChange}
+                      className="hidden"
+                      id="course-file-input"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.txt"
+                    />
+                    <label htmlFor="course-file-input" className="cursor-pointer block">
+                      <div className="text-center">
+                        <p className="text-gray-600 text-sm">انقر لرفع ملف جديد</p>
+                        <p className="text-xs text-gray-500 mt-1">PDF, Word, Excel, PowerPoint, ZIP</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+                
+                <div className="md:w-1/3">
+                  <p className="text-sm font-medium mb-2 text-gray-700">الملف الحالي:</p>
+                  {selectedFile ? (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        {getFileIcon(selectedFile.name)}
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-800 text-sm truncate">{selectedFile.name}</p>
+                          <p className="text-xs text-gray-500">
+                            {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, file: null }))
+                          setSelectedFile(null)
+                        }}
+                        className="text-red-600 hover:text-red-700 text-sm transition-colors flex items-center gap-1"
+                      >
+                        <FiTrash2 size={14} />
+                        إزالة الملف
+                      </button>
+                    </div>
+                  ) : course?.file_path ? (
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        {getFileIcon(course.file_path)}
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-800 text-sm">ملف الكورس الحالي</p>
+                          <p className="text-xs text-gray-500">تم رفعه مسبقاً</p>
+                        </div>
+                      </div>
+                      <a
+                        href={course.file_path}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-700 text-sm transition-colors flex items-center gap-1"
+                      >
+                        <FiDownload size={14} />
+                        تنزيل الملف
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
+                      <FiFile className="text-2xl text-gray-400 mx-auto mb-2" />
+                      <p className="text-sm text-gray-500">لا يوجد ملف مرفوع</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+              {errors.file && (
+                <p className="text-red-500 text-sm mt-1">{errors.file.join(', ')}</p>
               )}
             </div>
           </div>
@@ -413,12 +626,10 @@ const CourseModal = ({
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([])
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [stages, setStages] = useState<any[]>([])
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [subjects, setSubjects] = useState<any[]>([])
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [countries, setCountries] = useState<any[]>([])
+  const [stages, setStages] = useState<Stage[]>([])
+  const [subjects, setSubjects] = useState<Subject[]>([])
+  const [countries, setCountries] = useState<Country[]>([])
+  const [curriculums, setCurriculums] = useState<Curriculum[]>([])
   const [loading, setLoading] = useState(true)
 
   const { user } = useTeacherAuth()
@@ -431,6 +642,7 @@ export default function CoursesPage() {
     stage: '',
     subject: '',
     country: '',
+    curriculum: '',
     type: '',
     minPrice: '',
     maxPrice: '',
@@ -438,8 +650,32 @@ export default function CoursesPage() {
     maxSubscribers: ''
   })
 
-  const API_URL = '/api'; 
+  const API_URL = '/api'
 
+  // دالة للحصول على الأيقونة المناسبة لنوع الملف
+  const getFileIcon = (fileName: string) => {
+    const extension = fileName.split('.').pop()?.toLowerCase()
+    
+    switch(extension) {
+      case 'pdf':
+        return <FiFileText size={20} className="text-red-500" />
+      case 'doc':
+      case 'docx':
+        return <FiFileText size={20} className="text-blue-500" />
+      case 'xls':
+      case 'xlsx':
+        return <FiFileText size={20} className="text-green-500" />
+      case 'ppt':
+      case 'pptx':
+        return <FiFileText size={20} className="text-orange-500" />
+      case 'zip':
+      case 'rar':
+      case '7z':
+        return <FiFile size={20} className="text-purple-500" />
+      default:
+        return <FiFile size={20} className="text-gray-500" />
+    }
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fetchData = async (endpoint: string, body: any = {}) => {
     try {
@@ -474,20 +710,22 @@ export default function CoursesPage() {
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [stagesData, countriesData, subjectsData] = await Promise.all([
+      const [stagesData, countriesData, subjectsData, curriculumsData] = await Promise.all([
         fetchData("stage/index"),
         fetchData("country/index"),
         fetchData("subject/index"),
+        fetchData("curriculum/index"),
       ]);
 
-      console.log('Stages:', stagesData);
-      console.log('Countries:', countriesData);
-      console.log('Subjects:', subjectsData);
-
-      return { stages: stagesData, countries: countriesData, subjects: subjectsData };
+      return { 
+        stages: stagesData, 
+        countries: countriesData, 
+        subjects: subjectsData,
+        curriculums: curriculumsData 
+      };
     } catch (err) {
       toast.error("تعذر تحميل البيانات");
-      return { stages: [], countries: [], subjects: [] };
+      return { stages: [], countries: [], subjects: [], curriculums: [] };
     } finally {
       setLoading(false);
     }
@@ -495,10 +733,11 @@ export default function CoursesPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { stages, countries, subjects } = await fetchAllData();
+      const { stages, countries, subjects, curriculums } = await fetchAllData();
       setStages(stages);
       setCountries(countries);
       setSubjects(subjects);
+      setCurriculums(curriculums);
     };
     load();
   }, []);
@@ -530,16 +769,16 @@ export default function CoursesPage() {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const updateCourse = async (courseId: number, formData: any) => {
+  const updateCourse = async (courseId: number, formData: UpdateCoursePayload) => {
     try {
       const payload = new FormData()
       Object.keys(formData).forEach(key => {
-        if (formData[key] !== null && formData[key] !== undefined) {
-          if (key === 'image' && formData[key] instanceof File) {
-            payload.append(key, formData[key])
+        const value = formData[key as keyof UpdateCoursePayload]
+        if (value !== null && value !== undefined && value !== '') {
+          if (value instanceof File) {
+            payload.append(key, value)
           } else {
-            payload.append(key, formData[key].toString())
+            payload.append(key, value.toString())
           }
         }
       })
@@ -595,6 +834,7 @@ export default function CoursesPage() {
     const matchesStage = !filters.stage || course.stage.id.toString() === filters.stage
     const matchesSubject = !filters.subject || course.subject.id.toString() === filters.subject
     const matchesCountry = !filters.country || course.country.id.toString() === filters.country
+    const matchesCurriculum = !filters.curriculum || (course.curriculum?.id?.toString() === filters.curriculum)
     const matchesType = !filters.type || course.type === filters.type
     const matchesMinPrice = !filters.minPrice || parseFloat(course.price) >= parseFloat(filters.minPrice)
     const matchesMaxPrice = !filters.maxPrice || parseFloat(course.price) <= parseFloat(filters.maxPrice)
@@ -602,7 +842,7 @@ export default function CoursesPage() {
     const matchesMaxSubscribers = !filters.maxSubscribers || course.subscribers_count <= parseInt(filters.maxSubscribers)
     
     return matchesSearch && matchesStage && matchesSubject && matchesCountry && 
-           matchesType && matchesMinPrice && matchesMaxPrice && 
+           matchesCurriculum && matchesType && matchesMinPrice && matchesMaxPrice && 
            matchesMinSubscribers && matchesMaxSubscribers
   })
 
@@ -615,6 +855,7 @@ export default function CoursesPage() {
       stage: '',
       subject: '',
       country: '',
+      curriculum: '',
       type: '',
       minPrice: '',
       maxPrice: '',
@@ -735,7 +976,7 @@ export default function CoursesPage() {
               </div>
 
               <Link href="/teacher/courses/create">
-                <button className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2">
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2">
                   <FiPlus />
                   إنشاء كورس جديد
                 </button>
@@ -812,6 +1053,20 @@ export default function CoursesPage() {
               </div>
 
               <div>
+                <label className="block text-sm font-medium mb-2 text-gray-700">المنهج الدراسي</label>
+                <select
+                  value={filters.curriculum}
+                  onChange={(e) => handleFilterChange('curriculum', e.target.value)}
+                  className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                >
+                  <option value="">جميع المناهج</option>
+                  {curriculums.map(curriculum => (
+                    <option key={curriculum.id} value={curriculum.id}>{curriculum.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium mb-2 text-gray-700">نوع الكورس</label>
                 <select
                   value={filters.type}
@@ -832,6 +1087,7 @@ export default function CoursesPage() {
                   onChange={(e) => handleFilterChange('minPrice', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                   placeholder="0"
+                  min="0"
                 />
               </div>
 
@@ -843,6 +1099,7 @@ export default function CoursesPage() {
                   onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                   placeholder="أي سعر"
+                  min="0"
                 />
               </div>
 
@@ -854,6 +1111,7 @@ export default function CoursesPage() {
                   onChange={(e) => handleFilterChange('minSubscribers', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                   placeholder="0"
+                  min="0"
                 />
               </div>
 
@@ -865,6 +1123,7 @@ export default function CoursesPage() {
                   onChange={(e) => handleFilterChange('maxSubscribers', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                   placeholder="أي عدد"
+                  min="0"
                 />
               </div>
             </div>
@@ -898,13 +1157,20 @@ export default function CoursesPage() {
                     alt={course.title} 
                     className="w-full h-48 object-cover"
                   />
-                  <div className="absolute top-3 left-3">
+                  <div className="absolute top-3 left-3 flex flex-col gap-1">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       course.type === 'online' 
                         ? 'bg-green-100 text-green-800' 
                         : 'bg-blue-100 text-blue-800'
                     }`}>
                       {course.type === 'online' ? 'اونلاين' : 'مسجل'}
+                    </span>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      course.semester === 'one' 
+                        ? 'bg-purple-100 text-purple-800' 
+                        : 'bg-pink-100 text-pink-800'
+                    }`}>
+                      {course.semester === 'one' ? 'الفصل الأول' : 'الفصل الثاني'}
                     </span>
                   </div>
                 </div>
@@ -913,17 +1179,52 @@ export default function CoursesPage() {
                   <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-1">{course.title}</h3>
                   <p className="text-gray-600 text-sm mb-4 line-clamp-2">{course.description}</p>
                   
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center text-yellow-600 font-semibold">
-                      <FiDollarSign />
-                      <span className="mr-1">{course.price}</span>
+                  <div className="space-y-3 mb-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center text-yellow-600 font-semibold">
+                        <FiDollarSign />
+                        <span className="mr-1">{course.price} {course.currency}</span>
+                        {course.discount && (
+                          <span className="text-sm text-gray-500 line-through mr-2">{course.original_price}</span>
+                        )}
+                      </div>
                       {course.discount && (
-                        <span className="text-sm text-gray-500 line-through mr-2">{course.original_price}</span>
+                        <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">
+                          {course.discount}% خصم
+                        </span>
                       )}
                     </div>
-                    <div className="text-sm text-gray-500">
-                      {course.discount}% خصم
-                    </div>
+
+                    {/* ملف الكورس */}
+                    {course.file_path && (
+                      <div className="flex items-center justify-between bg-blue-50 border border-blue-100 rounded-lg p-2">
+                        <div className="flex items-center gap-2">
+                          {getFileIcon(course.file_path)}
+                          <span className="text-xs text-gray-700 truncate max-w-[120px]">
+                            ملف الكورس
+                          </span>
+                        </div>
+                        <a
+                          href={course.file_path}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-700 text-xs transition-colors flex items-center gap-1"
+                        >
+                          <FiDownload size={12} />
+                          تنزيل
+                        </a>
+                      </div>
+                    )}
+
+                    {/* المنهج الدراسي */}
+                    {course.curriculum && (
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <span className="font-medium">المنهج:</span>
+                        <span className="bg-gray-100 px-2 py-1 rounded text-xs">
+                          {course.curriculum.name}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
@@ -983,11 +1284,11 @@ export default function CoursesPage() {
                   <tr>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">الكورس</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">المعلم</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المادة</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">المرحلة</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المادة</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المنهج</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">الملف</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">السعر</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المشتركين</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المشاهدات</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">الإجراءات</th>
                   </tr>
                 </thead>
@@ -1001,21 +1302,30 @@ export default function CoursesPage() {
                             alt={course.title}
                             className="w-12 h-12 rounded-lg object-cover"
                           />
-                          <div className="text-right">
-                            <div className="font-semibold text-gray-800">{course.title}</div>
-                            <div className={`text-xs px-2 py-1 rounded-full inline-block mt-1 ${
-                              course.type === 'online' 
-                                ? 'bg-green-100 text-green-800' 
-                                : 'bg-blue-100 text-blue-800'
-                            }`}>
-                              {course.type === 'online' ? 'اونلاين' : 'مسجل'}
+                          <div>
+                            <p className="font-medium text-gray-800 text-sm">{course.title}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className={`px-2 py-1 rounded-full text-xs ${
+                                course.type === 'online' 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}>
+                                {course.type === 'online' ? 'اونلاين' : 'مسجل'}
+                              </span>
+                              <span className={`px-2 py-1 rounded-full text-xs ${
+                                course.semester === 'one' 
+                                  ? 'bg-purple-100 text-purple-800' 
+                                  : 'bg-pink-100 text-pink-800'
+                              }`}>
+                                {course.semester === 'one' ? 'الفصل الأول' : 'الفصل الثاني'}
+                              </span>
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="p-4">
                         <div className="flex items-center gap-2 justify-end">
-                          <span className="text-gray-700">{course.teacher.name}</span>
+                          <span className="text-gray-700 text-sm">{course.teacher.name}</span>
                           <img 
                             src={course.teacher.image} 
                             alt={course.teacher.name}
@@ -1023,29 +1333,55 @@ export default function CoursesPage() {
                           />
                         </div>
                       </td>
-                      <td className="p-4 text-gray-700">{course.subject.name}</td>
-                      <td className="p-4 text-gray-700">{course.stage?.name}</td>
                       <td className="p-4">
-                        <div className="flex items-center gap-1 text-yellow-600 font-semibold justify-end">
-                          <span>{course.price}</span>
-                          <FiDollarSign />
+                        <span className="text-gray-700 text-sm">{course.stage?.name}</span>
+                      </td>
+                      <td className="p-4">
+                        <span className="text-gray-700 text-sm">{course.subject?.name}</span>
+                      </td>
+                      <td className="p-4">
+                        {course.curriculum ? (
+                          <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                            {course.curriculum.name}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400 text-xs">-</span>
+                        )}
+                      </td>
+                      <td className="p-4">
+                        {course.file_path ? (
+                          <div className="flex items-center gap-2 justify-end">
+                            <a
+                              href={course.file_path}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
+                              title="تنزيل ملف الكورس"
+                            >
+                              <FiDownload size={14} />
+                              <span className="text-xs">تحميل</span>
+                            </a>
+                            {getFileIcon(course.file_path)}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-xs">-</span>
+                        )}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-col items-end">
+                          <div className="flex items-center gap-1 text-yellow-600 font-semibold">
+                            <span className="text-sm">{course.price}</span>
+                            <FiDollarSign size={14} />
+                          </div>
                           {course.discount && (
-                            <span className="text-sm text-gray-500 line-through mr-2">{course.original_price}</span>
+                            <div className="flex items-center gap-1 text-xs">
+                              <span className="text-gray-500 line-through">{course.original_price}</span>
+                              <span className="text-red-500">{course.discount}%</span>
+                            </div>
                           )}
                         </div>
                       </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-1 text-gray-700 justify-end">
-                          <span>{course.subscribers_count}</span>
-                          <FiUsers />
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-1 text-gray-700 justify-end">
-                          <span>{course.views_count}</span>
-                          <FiEye />
-                        </div>
-                      </td>
+                      
                       <td className="p-4">
                         <div className="flex gap-2 justify-end">
                           <button 
@@ -1091,6 +1427,7 @@ export default function CoursesPage() {
           stages={stages}
           subjects={subjects}
           countries={countries}
+          curriculums={curriculums}
         />
       </div>
     </Layout>

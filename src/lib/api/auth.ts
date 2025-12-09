@@ -1,6 +1,6 @@
 import Cookies from 'js-cookie'
 
-const API_URL = '/api'; // بدل ما تستخدم https://back.professionalacademyedu.com/api مباشرة
+const API_URL = '/api';
 
 export async function loginAdmin(email: string, password: string) {
   try {

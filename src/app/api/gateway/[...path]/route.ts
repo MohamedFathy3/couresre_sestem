@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const BACKEND_URL = 'https://back.professionalacademyedu.com'
+const BACKEND_URL = 'https://westhors.dentin.cloud'
 
 export async function GET(
   request: NextRequest,

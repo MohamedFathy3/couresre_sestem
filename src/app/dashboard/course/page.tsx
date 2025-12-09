@@ -456,7 +456,7 @@ export default function CoursesPage() {
                       </td>
                       <td className="px-6 py-4">
                         <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
-                          {course.subject.name}
+                          {course.subject?.name}
                         </span>
                       </td>
                       <td className="px-6 py-4">

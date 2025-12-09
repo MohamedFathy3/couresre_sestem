@@ -55,27 +55,20 @@ interface Country {
 interface CountrySelectProps {
   value: Country | null
   onChange: (country: Country) => void
+  countries: Country[]  // إضافة هذا الميل
 }
 
-const CountrySelect: React.FC<CountrySelectProps> = ({ value, onChange }) => {
-  const [countries, setCountries] = useState<Country[]>([])
+const CountrySelect: React.FC<CountrySelectProps> = ({ value, onChange, countries }) => {
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState(false)
 
-  useEffect(()=>{
-    let mounted = true
-    fetch(`${API_URL}/country/index`, {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ filters:{}, orderBy:'id', orderByDirection:'asc', perPage:400, paginate:true })
-    })
-    .then(res=>res.json())
-    .then(data=>{ if(mounted && data.status===200) setCountries(data.data || []) })
-    .catch(err=>console.error(err))
-    return ()=>{ mounted = false }
-  },[])
+  const filtered = countries.filter(c => c.name.toLowerCase().includes(search.toLowerCase()))
 
-  const filtered = countries.filter(c=>c.name.toLowerCase().includes(search.toLowerCase()))
+  console.log('🌍 [CountrySelect] Component rendered')
+  console.log(`🌍 [CountrySelect] Received countries: ${countries.length}`)
+  console.log(`🌍 [CountrySelect] Selected country: ${value ? value.name : 'None'}`)
+  console.log(`🌍 [CountrySelect] Search term: "${search}"`)
+  console.log(`🌍 [CountrySelect] Filtered countries: ${filtered.length}`)
 
   return (
     <div className="relative w-full">
@@ -83,30 +76,57 @@ const CountrySelect: React.FC<CountrySelectProps> = ({ value, onChange }) => {
         type="text"
         value={value ? value.name : search}
         placeholder="Select country..."
-        onClick={()=>setOpen(prev=>!prev)}
-        onChange={e=>{
+        onClick={() => {
+          console.log('📱 [CountrySelect] Input clicked')
+          setOpen(prev => !prev)
+        }}
+        onChange={e => {
+          console.log(`⌨️ [CountrySelect] Search changed: "${e.target.value}"`)
           setSearch(e.target.value)
+          setOpen(true)
+        }}
+        onFocus={() => {
+          console.log('🎯 [CountrySelect] Input focused')
           setOpen(true)
         }}
         className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 bg-white text-gray-800 transition-all duration-300"
       />
       {open && (
-        <ul className="absolute z-50 bg-white border border-gray-200 rounded-xl mt-2 max-h-60 overflow-y-auto w-full shadow-2xl animate-fadeIn">
-          {filtered.map(c=>(
-            <li key={c.id}
-              onClick={()=>{
-                onChange(c)
-                setOpen(false)
-                setSearch('')
-              }}
-              className="flex items-center gap-3 p-3 hover:bg-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 last:border-b-0"
-            >
-              {c.image && <img src={c.image} alt={c.name} className="w-6 h-4 object-contain rounded"/>}
-              <span className="text-gray-800">{c.name}</span>
-            </li>
-          ))}
-          {filtered.length===0 && <li className="p-3 text-gray-500 text-center">No results found</li>}
-        </ul>
+        <>
+          <div 
+            className="fixed inset-0 z-40" 
+            onClick={() => {
+              console.log('❌ [CountrySelect] Backdrop clicked, closing dropdown')
+              setOpen(false)
+            }}
+          />
+          <ul className="absolute z-50 bg-white border border-gray-200 rounded-xl mt-2 max-h-60 overflow-y-auto w-full shadow-2xl animate-fadeIn">
+            {filtered.length > 0 ? (
+              filtered.map(c => {
+                console.log(`📍 [CountrySelect] Rendering country: ${c.name} (ID: ${c.id})`)
+                return (
+                  <li 
+                    key={c.id}
+                    onClick={() => {
+                      console.log(`✅ [CountrySelect] Country selected: ${c.name} (ID: ${c.id})`)
+                      onChange(c)
+                      setOpen(false)
+                      setSearch('')
+                    }}
+                    className="flex items-center gap-3 p-3 hover:bg-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 last:border-b-0"
+                  >
+                    {c.image && <img src={c.image} alt={c.name} className="w-6 h-4 object-contain rounded" />}
+                    <span className="text-gray-800">{c.name}</span>
+                  </li>
+                )
+              })
+            ) : (
+              <li className="p-3 text-gray-500 text-center">
+                No results found for {search}
+              </li>
+            )}
+          </ul>
+        </>
       )}
     </div>
   )
@@ -122,12 +142,16 @@ const ToggleSwitch = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false)
 
+  console.log(`🔘 [ToggleSwitch] State: ${enabled ? 'ON' : 'OFF'}, Loading: ${isLoading}`)
+
   const handleToggle = async () => {
+    console.log(`🔄 [ToggleSwitch] Toggle clicked, current: ${enabled}, new: ${!enabled}`)
     setIsLoading(true)
     try {
       await onChange(!enabled)
+      console.log(`✅ [ToggleSwitch] Toggle successful`)
     } catch (error) {
-      // Error handled in parent
+      console.error(`❌ [ToggleSwitch] Toggle failed:`, error)
     } finally {
       setIsLoading(false)
     }
@@ -155,6 +179,8 @@ const ToggleSwitch = ({
 
 // --- Main Page ---
 export default function StagesManagementPage() {
+  console.log('🚀 [StagesManagementPage] Component mounted')
+  
   const [stages, setStages] = useState<Stage[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [sortField, setSortField] = useState<keyof Stage>('name')
@@ -176,6 +202,10 @@ export default function StagesManagementPage() {
   const [countries, setCountries] = useState<Country[]>([])
 
   const fetchStages = async () => {
+    console.log('📡 [fetchStages] Fetching stages...')
+    console.log(`📡 [fetchStages] API URL: ${API_URL}/stage/index`)
+    console.log(`📡 [fetchStages] Filters:`, getApiFilters())
+    
     try {
       const res = await fetch(`${API_URL}/stage/index`, {
         method: 'POST',
@@ -189,19 +219,26 @@ export default function StagesManagementPage() {
           delete:false 
         })
       })
+      
+      console.log(`📡 [fetchStages] Response status: ${res.status}`)
       const data = await res.json()
+      console.log(`📡 [fetchStages] Response data:`, data)
+      
       if(data.status===200) {
+        console.log(`✅ [fetchStages] Success! Found ${data.data?.length || 0} stages`)
         setStages(data.data || [])
       } else {
+        console.error(`❌ [fetchStages] Failed with status: ${data.status}`)
         toast.error('Failed to load stages')
       }
     } catch(err) { 
-      console.error(err); 
+      console.error('🔥 [fetchStages] Error:', err); 
       toast.error('Error loading stages') 
     }
   }
 
   const getApiFilters = () => {
+    console.log('🔍 [getApiFilters] Building filters...')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const apiFilters: any = {}
     if (filters.country) apiFilters.country_id = filters.country
@@ -209,73 +246,117 @@ export default function StagesManagementPage() {
     if (filters.minPosition) apiFilters.postion_min = filters.minPosition
     if (filters.maxPosition) apiFilters.postion_max = filters.maxPosition
     if (searchTerm) apiFilters.name = searchTerm
+    
+    console.log('🔍 [getApiFilters] Final filters:', apiFilters)
     return apiFilters
   }
 
   useEffect(() => {
+    console.log('🔄 [useEffect] Initial load started')
     fetchStages()
+    
     // جلب الدول للفلتر
+    console.log('🌍 [useEffect] Fetching countries...')
     fetch(`${API_URL}/country/index`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ filters:{}, orderBy:'name', orderByDirection:'asc', perPage:100, paginate:true, delete:false })
+      body: JSON.stringify({ 
+        filters:{}, 
+        orderBy:'name', 
+        orderByDirection:'asc', 
+        perPage:100, 
+        paginate:true, 
+        delete:false 
+      })
     })
     .then(res => res.json())
     .then(data => {
-      if(data.status === 200) setCountries(data.data || [])
+      console.log(`🌍 [useEffect] Countries response:`, data)
+      if(data.status === 200) {
+        console.log(`✅ [useEffect] Countries loaded: ${data.data?.length || 0} countries`)
+        setCountries(data.data || [])
+      }
     })
-    .catch(err => console.error('Failed to fetch countries', err))
+    .catch(err => console.error('🔥 [useEffect] Failed to fetch countries:', err))
+  }, [])
+
+  useEffect(() => {
+    console.log('🔄 [useEffect] Dependencies changed, refetching stages')
+    console.log(`   Sort field: ${sortField}`)
+    console.log(`   Sort direction: ${sortDirection}`)
+    console.log(`   Filters:`, filters)
+    console.log(`   Search term: "${searchTerm}"`)
+    
+    fetchStages()
   }, [sortField, sortDirection, filters, searchTerm])
 
   const createStage = async (payload: FormData) => {
+    console.log('➕ [createStage] Creating new stage')
+    console.log('➕ [createStage] Payload:', Object.fromEntries(payload.entries()))
+    
     try {
       const res = await fetch(`${API_URL}/stage`, { method:'POST', body: payload })
       const data = await res.json()
+      console.log('➕ [createStage] Response:', data)
+      
       if(data && (data.success === true || data.status === 200)) {
+        console.log('✅ [createStage] Stage created successfully')
         toast.success(data.message || 'Stage added successfully! 🎉')
         return true
       }
       if(data && data.errors) {
+        console.error('❌ [createStage] Validation errors:', data.errors)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Object.values(data.errors).forEach((arr:any)=>{
           (arr as string[]).forEach(msg=> toast.error(msg))
         })
       } else {
+        console.error('❌ [createStage] Failed to add stage')
         toast.error(data.message || 'Failed to add stage')
       }
       return false
     } catch(err) { 
-      console.error(err); 
+      console.error('🔥 [createStage] Error:', err); 
       toast.error('Error while adding stage'); 
       return false 
     }
   }
 
   const updateStage = async (id:number, payload: FormData) => {
+    console.log(`✏️ [updateStage] Updating stage ${id}`)
+    console.log('✏️ [updateStage] Payload:', Object.fromEntries(payload.entries()))
+    
     try {
       const res = await fetch(`${API_URL}/stage/update/${id}`, { method:'POST', body: payload })
       const data = await res.json()
+      console.log('✏️ [updateStage] Response:', data)
+      
       if(data && (data.success === true || data.status === 200)) {
+        console.log(`✅ [updateStage] Stage ${id} updated successfully`)
+        await fetchStages()
         toast.success(data.message || 'Stage updated successfully! ✨')
         return true
       }
       if(data && data.errors) {
+        console.error('❌ [updateStage] Validation errors:', data.errors)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Object.values(data.errors).forEach((arr:any)=>{
           (arr as string[]).forEach(msg=> toast.error(msg))
         })
       } else {
+        console.error(`❌ [updateStage] Failed to update stage ${id}`)
         toast.error(data.message || 'Failed to update stage')
       }
       return false
     } catch(err) { 
-      console.error(err); 
+      console.error(`🔥 [updateStage] Error for stage ${id}:`, err); 
       toast.error('Error while updating stage'); 
       return false 
     }
   }
 
   const toggleStageActive = async (id: number, active: boolean) => {
+    console.log(`🔘 [toggleStageActive] Toggling stage ${id} to ${active ? 'active' : 'inactive'}`)
     const originalStages = [...stages]
     
     setStages(prev => prev.map(stage =>
@@ -286,6 +367,7 @@ export default function StagesManagementPage() {
       const stageToUpdate = stages.find(stage => stage.id === id)
       
       if (!stageToUpdate) {
+        console.error(`❌ [toggleStageActive] Stage ${id} not found`)
         throw new Error('Stage not found')
       }
 
@@ -296,6 +378,8 @@ export default function StagesManagementPage() {
         country_id: stageToUpdate.country?.id
       }
 
+      console.log(`🔘 [toggleStageActive] Payload:`, payload)
+
       const endpoints = [
         `${API_URL}/stage/update/${id}`,
         `${API_URL}/stage/${id}/active`
@@ -304,6 +388,7 @@ export default function StagesManagementPage() {
       let success = false
 
       for (const endpoint of endpoints) {
+        console.log(`🔘 [toggleStageActive] Trying endpoint: ${endpoint}`)
         try {
           const res = await fetch(endpoint, {
             method: endpoint.includes('update') ? 'POST' : 'PUT',
@@ -314,30 +399,36 @@ export default function StagesManagementPage() {
           })
           
           const data = await res.json()
+          console.log(`🔘 [toggleStageActive] Endpoint ${endpoint} response:`, data)
           
           if (data.status === 200 || data.success) {
+            console.log(`✅ [toggleStageActive] Success with endpoint: ${endpoint}`)
             success = true
+            await fetchStages()
             toast.success(`Stage ${active ? 'activated' : 'deactivated'} successfully! 🎉`)
             break
           }
         } catch (err) {
-          console.error(`Endpoint ${endpoint} failed:`, err)
+          console.error(`❌ [toggleStageActive] Endpoint ${endpoint} failed:`, err)
         }
       }
 
       if (!success) {
+        console.error(`❌ [toggleStageActive] All endpoints failed for stage ${id}`)
         throw new Error('All endpoints failed')
       }
 
     } catch (err) {
+      console.error(`🔥 [toggleStageActive] Error for stage ${id}:`, err)
       setStages(originalStages)
       toast.error('Failed to update stage status')
-      console.error('Toggle active error:', err)
     }
   }
 
   const deleteStage = async (id:number) => {
+    console.log(`🗑️ [deleteStage] Attempting to delete stage ${id}`)
     if(!confirm('Are you sure you want to delete this stage?')) return false
+    
     try {
       const res = await fetch(`${API_URL}/stage/delete`, { 
         method:'DELETE', 
@@ -345,20 +436,26 @@ export default function StagesManagementPage() {
         body: JSON.stringify({ items:[id] }) 
       })
       const data = await res.json()
+      console.log('🗑️ [deleteStage] Response:', data)
+      
       if(data && (data.success === true || data.status === 200)) {
+        console.log(`✅ [deleteStage] Stage ${id} deleted successfully`)
+        await fetchStages()
         toast.success('Stage deleted successfully! 🗑️')
         return true
       }
+      console.error(`❌ [deleteStage] Failed to delete stage ${id}`)
       toast.error(data.message || 'Failed to delete stage')
       return false
     } catch(err) { 
-      console.error(err); 
+      console.error(`🔥 [deleteStage] Error for stage ${id}:`, err); 
       toast.error('Error while deleting stage'); 
       return false 
     }
   }
 
   const openAddModal = () => {
+    console.log('➕ [openAddModal] Opening add modal')
     setEditingStage(null)
     setSelectedCountry(null)
     setFormFields([
@@ -370,6 +467,8 @@ export default function StagesManagementPage() {
   }
 
   const openEditModal = (stage: Stage) => {
+    console.log(`✏️ [openEditModal] Opening edit modal for stage ${stage.id}: ${stage.name}`)
+    console.log(`✏️ [openEditModal] Stage data:`, stage)
     setEditingStage(stage)
     setSelectedCountry(stage.country || null)
     setFormFields([
@@ -381,53 +480,72 @@ export default function StagesManagementPage() {
   }
 
   const closeModal = () => {
+    console.log('❌ [closeModal] Closing modal')
     setIsModalOpen(false)
   }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleFieldChange = (key:string, value:any) => {
+    console.log(`📝 [handleFieldChange] Field ${key} changed to:`, value)
     setFormFields(prev=>prev.map(f=>f.key===key?{...f,value}:f))
   }
 
   const handleSubmit = async (e:React.FormEvent) => {
     e.preventDefault()
+    console.log('📤 [handleSubmit] Form submission started')
     setIsSubmitting(true)
     
     const nameField = formFields.find(f=>f.key==='name')
     if(!nameField?.value || !String(nameField.value).trim()) { 
+      console.error('❌ [handleSubmit] Name is required')
       toast.error('Name is required'); 
       setIsSubmitting(false); 
       return 
     }
+    
     if(!selectedCountry) { 
+      console.error('❌ [handleSubmit] Country not selected')
       toast.error('Please select country'); 
       setIsSubmitting(false); 
       return 
     }
 
+    console.log('📦 [handleSubmit] Building FormData...')
     const payload = new FormData()
     formFields.forEach(f=>{
       if(!f.enabled) return
+      console.log(`📦 [handleSubmit] Adding field ${f.key}: ${f.value}`)
       payload.append(f.key, f.value)
     })
     payload.append('country_id', selectedCountry.id.toString())
+    console.log(`📦 [handleSubmit] Adding country_id: ${selectedCountry.id}`)
 
     let success = false
     if(editingStage) {
+      console.log(`✏️ [handleSubmit] Updating stage ${editingStage.id}`)
       success = await updateStage(editingStage.id, payload)
     } else {
+      console.log(`➕ [handleSubmit] Creating new stage`)
       success = await createStage(payload)
     }
 
     setIsSubmitting(false)
     if(success){
+      console.log('✅ [handleSubmit] Operation successful, refreshing stages')
       await fetchStages()
       closeModal()
+    } else {
+      console.error('❌ [handleSubmit] Operation failed')
     }
   }
 
   const handleDelete = async (id:number) => {
+    console.log(`🗑️ [handleDelete] Deleting stage ${id}`)
     const ok = await deleteStage(id)
-    if(ok) await fetchStages()
+    if(ok) {
+      console.log(`✅ [handleDelete] Stage ${id} deleted, refreshing...`)
+      await fetchStages()
+    }
   }
 
   // --- Filter & Sort ---
@@ -443,9 +561,21 @@ export default function StagesManagementPage() {
     return 0
   })
 
+  console.log(`📊 [StagesManagementPage] Total stages: ${sortedStages.length}`)
+  console.log(`📊 [StagesManagementPage] Countries available: ${countries.length}`)
+
   const handleSort = (field: keyof Stage) => {
-    if(sortField===field) setSortDirection(prev=>prev==='asc'?'desc':'asc')
-    else { setSortField(field); setSortDirection('asc') }
+    console.log(`⬆️ [handleSort] Sorting by ${field}, current: ${sortField}, direction: ${sortDirection}`)
+    if(sortField===field) {
+      const newDirection = sortDirection==='asc'?'desc':'asc'
+      console.log(`⬆️ [handleSort] Changing direction to ${newDirection}`)
+      setSortDirection(newDirection)
+    }
+    else { 
+      console.log(`⬆️ [handleSort] Setting new sort field: ${field}`)
+      setSortField(field); 
+      setSortDirection('asc') 
+    }
   }
 
   const renderSortIcon=(field: keyof Stage)=>sortField!==field?null:(
@@ -453,10 +583,12 @@ export default function StagesManagementPage() {
   )
 
   const handleFilterChange = (key: string, value: string) => {
+    console.log(`🔍 [handleFilterChange] Filter ${key} changed to: ${value}`)
     setFilters(prev => ({ ...prev, [key]: value }))
   }
 
   const resetFilters = () => {
+    console.log('🔄 [resetFilters] Resetting all filters')
     setFilters({
       country: '',
       active: '',
@@ -467,6 +599,8 @@ export default function StagesManagementPage() {
   }
 
   const hasActiveFilters = Object.values(filters).some(value => value !== '') || searchTerm
+
+  console.log(`🔍 [StagesManagementPage] Has active filters: ${hasActiveFilters}`)
 
   return (
     <Layout>
@@ -497,7 +631,10 @@ export default function StagesManagementPage() {
                 type="text" 
                 placeholder="Search by stage name..." 
                 value={searchTerm} 
-                onChange={e=>setSearchTerm(e.target.value)} 
+                onChange={e=>{
+                  console.log(`🔍 [Search] Value changed: "${e.target.value}"`)
+                  setSearchTerm(e.target.value)
+                }} 
                 className="bg-white border border-gray-300 text-gray-800 p-3 rounded-xl pl-12 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-400 transition-all duration-300 w-80 focus:shadow-lg"
               />
             </div>
@@ -505,7 +642,10 @@ export default function StagesManagementPage() {
             {/* Filter Button */}
             <div className="relative">
               <button 
-                onClick={() => setShowFilters(!showFilters)}
+                onClick={() => {
+                  console.log(`🔍 [FilterButton] Clicked, current: ${showFilters}, new: ${!showFilters}`)
+                  setShowFilters(!showFilters)
+                }}
                 className={`flex items-center px-4 py-3 rounded-xl shadow-sm transition-all duration-300 ${
                   hasActiveFilters 
                     ? 'bg-blue-600 text-white shadow-blue-500/30' 
@@ -739,7 +879,12 @@ export default function StagesManagementPage() {
             
             <div>
               <label className="mb-2 block font-medium text-gray-700">Country *</label>
-              <CountrySelect value={selectedCountry} onChange={setSelectedCountry}/>
+              {/* تمرير countries كميل هنا */}
+              <CountrySelect 
+                value={selectedCountry} 
+                onChange={setSelectedCountry}
+                countries={countries} 
+              />
             </div>
             
             <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">

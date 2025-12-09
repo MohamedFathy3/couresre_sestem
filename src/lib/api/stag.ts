@@ -1,8 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
 
-const API_URL = '/api'; // بدل ما تستخدم https://back.professionalacademyedu.com/api مباشرة
-
+const API_URL = '/api'; 
 export interface stage {
   id: number
   name: string

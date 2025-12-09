@@ -31,7 +31,7 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
 
   const handleLogout = () => {
     logout()
-    router.push('/dashboard/auth')
+    router.push('/dashboard/login')
   }
 
   const avatarUrl = `https://ui-avatars.com/api/?name=${user?.name || 'Admin'}&background=3B82F6&color=ffffff&bold=true`

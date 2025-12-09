@@ -32,9 +32,9 @@ export default function Sidebar({
     { name: 'Dashboard', icon: Home, href: '/teacher' },
     { name: 'Course', icon: UserIcon, href: '/teacher/courses' },
     { name: 'Create Course', icon: UserIcon, href: '/teacher/create_course' },
-    { name: 'Withdraw money', icon: FiArrowDownCircle, href: '/teacher/money' },
-    { name: 'Library', icon: Library, href: '/teacher/library' },
-    { name: 'Chat', icon: MessageCircle, href: '/teacher/showchat' },
+    // { name: 'Withdraw money', icon: FiArrowDownCircle, href: '/teacher/money' },
+    { name: 'resources', icon: Library, href: '/teacher/library' },
+    // { name: 'Chat', icon: MessageCircle, href: '/teacher/showchat' },
     { name: 'Profile', icon: UserIcon, href: '/teacher/Profile' },
   ]
 
@@ -86,7 +86,7 @@ export default function Sidebar({
             </div>
           ) : (
             <h1 className="text-xl font-bold text-gray-800 transition-all duration-300">
-             professional
+             System
             </h1>
           )}
         </div>

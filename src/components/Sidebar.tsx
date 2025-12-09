@@ -35,14 +35,16 @@ export default function Sidebar({
   const navItems = [
     { name: 'Dashboard', icon: Home, href: '/dashboard' },
     { name: 'Country', icon: Globe, href: '/dashboard/Country' },
-    { name: 'Pending Teachers', icon: Users, href: '/dashboard/pandding_Teachers' },
-    { name: 'Subject', icon: BookOpen, href: '/dashboard/subject' },
+    { name: 'Teachers', icon: Users, href: '/dashboard/pandding_Teachers' },
     { name: 'Stages', icon: GraduationCap, href: '/dashboard/Stages' },
+
+    { name: 'Subject', icon: BookOpen, href: '/dashboard/subject' },
+    { name: 'Curriculum', icon: BookOpen, href: '/dashboard/curriculum' },
     { name: 'Course', icon: BookOpen, href: '/dashboard/course' },
-    { name: 'Withdraw money', icon: DollarSign, href: '/dashboard/money' },
-    { name: 'chat', icon: MessageCircle, href: '/dashboard/sendchat' },
-    { name: 'library', icon: Library, href: '/dashboard/library' },
-    { name: 'coupon', icon: Ticket, href: '/dashboard/coupon' },
+    // { name: 'Withdraw money', icon: DollarSign, href: '/dashboard/money' },
+    // { name: 'chat', icon: MessageCircle, href: '/dashboard/sendchat' },
+    { name: 'resources', icon: Library, href: '/dashboard/library' },
+    // { name: 'coupon', icon: Ticket, href: '/dashboard/coupon' },
     { name: 'conect Us', icon: MessageSquare, href: '/dashboard/conect' },
   ]
 
@@ -70,7 +72,7 @@ export default function Sidebar({
             </div>
           ) : (
             <h1 className="text-xl font-bold text-blue-700">
-              professional
+              System
             </h1>
           )}
         </div>

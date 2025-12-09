@@ -177,25 +177,9 @@ export const teacherApi = {
         return null
       }
 
-      // جرب endpoints مختلفة
-      const endpoints = [
-        'teachers/profile',
-        'teachers/me', 
-        'user/profile'
-      ]
+    
 
-      for (const endpoint of endpoints) {
-        try {
-          await apiRequest(endpoint, {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          return JSON.parse(savedUser)
-        } catch {
-          continue
-        }
-      }
+     
 
       return JSON.parse(savedUser)
     } catch (error) {

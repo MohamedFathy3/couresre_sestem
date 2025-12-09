@@ -2,14 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: ["ofessionalacademyedu.com"],
+    domains: ["westhors.dentin.cloud"],
   },
   reactStrictMode: true,
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://back.professionalacademyedu.com/api/:path*', // عنوان الـ backend
+        destination: 'https://westhors.dentin.cloud/api/:path*', // عنوان الـ backend
       },
     ]
   },

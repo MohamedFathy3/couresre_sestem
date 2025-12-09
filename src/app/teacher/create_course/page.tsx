@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { FiPlus, FiX, FiVideo, FiBook, FiDollarSign, FiPercent, FiLink, FiUpload, FiUsers } from 'react-icons/fi'
+import { FiPlus, FiX, FiVideo, FiBook, FiDollarSign, FiPercent, FiLink, FiUpload, FiFileText, FiFile, FiImage, FiMusic, FiUsers, FiEye, FiTrash2 } from 'react-icons/fi'
 import { ToastContainer, toast } from 'react-toastify'
 import Cookies from 'js-cookie'
 
@@ -21,6 +21,10 @@ interface Country {
   id: number
   name: string
 }
+interface Curriculum {
+  id: number
+  name: string
+}
 
 export default function AddCoursePage() {
   const [formData, setFormData] = useState({
@@ -28,26 +32,75 @@ export default function AddCoursePage() {
     description: '',
     stage_id: '',
     subject_id: '',
+    curriculum_id:'',
     country_id: '',
-    type: 'online',
     original_price: '',
     discount: '',
     what_you_will_learn: '',
-    intro_video_url: '',
     image: null as File | null,
+    file: null as File | null,
     course_type: 'group',
+    semester:"one",
     currency: 'USD',
     count_student: null as number | null
   })
 
   const [stages, setStages] = useState<Stage[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
+  const [curriculums, setCurricula] = useState<Subject[]>([])
   const [countries, setCountries] = useState<Country[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   const router = useRouter()
   const API_URL = '/api'
+
+  // دالة للحصول على الأيقونة المناسبة لنوع الملف
+  const getFileIcon = (fileName: string, large = false) => {
+    const extension = fileName.split('.').pop()?.toLowerCase()
+    const size = large ? 24 : 48
+    
+   switch(extension) {
+      case 'pdf':
+        return <FiFileText size={size} className="text-red-500" />
+      case 'doc':
+      case 'docx':
+        return <FiFileText size={size} className="text-blue-500" />
+      case 'xls':
+      case 'xlsx':
+        return <FiFileText size={size} className="text-green-500" />
+      case 'ppt':
+      case 'pptx':
+        return <FiFileText size={size} className="text-orange-500" />
+      case 'zip':
+      case 'rar':
+      case '7z':
+        return <FiFile size={size} className="text-purple-500" /> 
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+      case 'bmp':
+        return <FiImage size={size} className="text-pink-500" />
+      case 'mp4':
+      case 'avi':
+      case 'mov':
+      case 'wmv':
+        return <FiVideo size={size} className="text-indigo-500" />
+      case 'mp3':
+      case 'wav':
+      case 'ogg':
+        return <FiMusic size={size} className="text-teal-500" />
+      default:
+        return <FiFile size={size} className="text-gray-500" />
+    }
+  }
+
+  // دالة للحصول على امتداد الملف
+  const getFileExtension = (fileName: string) => {
+    return fileName.split('.').pop()?.toUpperCase() || 'غير معروف'
+  }
 
   const getToken = () => {
     if (typeof window !== 'undefined') {
@@ -76,6 +129,17 @@ export default function AddCoursePage() {
         })
         const countriesData = await countriesRes.json()
         if (countriesData.status === 200) setCountries(countriesData.data)
+
+        const curriculumRes = await fetch(`${API_URL}/curriculum/index`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ filters: {}, perPage: 100, paginate: true })
+        })
+        const curriculum = await curriculumRes.json()
+        if (curriculum.status === 200) setCurricula(curriculum.data)
 
         const stagesRes = await fetch(`${API_URL}/stage/index`, {
           method: 'POST',
@@ -115,11 +179,41 @@ export default function AddCoursePage() {
     }))
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
       setFormData(prev => ({ ...prev, image: file }))
 
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || !e.target.files[0]) {
+      console.log('📄 [handleFileChange] No file selected')
+      return
+    }
+    
+    const file = e.target.files[0]
+    console.log(`📄 [handleFileChange] File selected: ${file.name}, size: ${file.size} bytes, type: ${file.type}`)
+    
+    // التحقق من حجم الملف (100MB كحد أقصى)
+    const maxSize = 100 * 1024 * 1024 // 100MB
+    if (file.size > maxSize) {
+      toast.error('حجم الملف كبير جداً! الحد الأقصى 100MB')
+      e.target.value = '' // إعادة تعيين input
+      return
+    }
+    
+    setSelectedFile(file)
+    setFormData(prev => ({ ...prev, file }))
+    
+    // إذا كان الملف صورة، عرض معاينة
+    if (file.type.startsWith('image/')) {
       const reader = new FileReader()
       reader.onloadend = () => {
         setImagePreview(reader.result as string)
@@ -176,6 +270,7 @@ export default function AddCoursePage() {
     }
   }
 
+
   return (
     <Layoutteacher>
       <div className="min-h-screen bg-gray-50 p-6">
@@ -220,19 +315,7 @@ export default function AddCoursePage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">نوع الكورس *</label>
-                  <select
-                    name="type"
-                    value={formData.type}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  >
-                    <option value="online">اونلاين</option>
-                    <option value="recorded">مسجل</option>
-                  </select>
-                </div>
+               
               </div>
 
               <div>
@@ -266,6 +349,21 @@ export default function AddCoursePage() {
                     <option value="">اختر البلد</option>
                     {countries.map(country => (
                       <option key={country.id} value={country.id}>{country.name}</option>
+                    ))}
+                  </select>
+                </div>
+ <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">المنهج *</label>
+                  <select
+                    name="curriculum_id"
+                    value={formData.curriculum_id}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  >
+                    <option value="">اختر المنهج</option>
+                    {curriculums.map(curriculum => (
+                      <option key={curriculum.id} value={curriculum.id}>{curriculum.name}</option>
                     ))}
                   </select>
                 </div>
@@ -310,37 +408,20 @@ export default function AddCoursePage() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">نوع الكورس *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">مراحل الدراسيه*</label>
                   <select
-                    name="course_type"
-                    value={formData.course_type}
+                    name="semester"
+                    value={formData.semester}
                     onChange={handleInputChange}
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="group">مجموعة</option>
-                    <option value="private">خاص</option>
+                    <option value="one"> فصل دراسي اول </option>
+                    <option value="two">فصل دراسي ثاني</option>
                   </select>
                 </div>
 
-                {formData.course_type === 'group' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-3">عدد الطلاب *</label>
-                    <div className="relative">
-                      <FiUsers className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                      <input
-                        type="number"
-                        name="count_student"
-                        value={formData.count_student || ''}
-                        onChange={handleInputChange}
-                        required
-                        min="1"
-                        className="w-full pr-12 pl-4 py-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                        placeholder="أدخل عدد الطلاب"
-                      />
-                    </div>
-                  </div>
-                )}
+             
               </div>
             </div>
 
@@ -424,16 +505,103 @@ Responsive Design
 </div>
 
             {/* صورة الكورس */}
+              <div className="space-y-6">
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">ملف الكورس</h2>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">ملف الكورس *</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200 bg-gray-50">
+                  <input
+                    type="file"
+                    name="file"
+                    onChange={handleFileChange}
+                    accept=".pdf,.zip,.rar,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.mp4,.mp3"
+                    className="hidden"
+                    id="course-file"
+                  />
+                  <label htmlFor="course-file" className="cursor-pointer block">
+                    {selectedFile ? (
+                      <div className="flex flex-col items-center">
+                        {getFileIcon(selectedFile.name)}
+                        <div className="mt-4 text-center">
+                          <p className="font-medium text-gray-800 truncate max-w-xs">{selectedFile.name}</p>
+                          <p className="text-sm text-gray-500 mt-1">
+                            حجم الملف: {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            نوع الملف: {selectedFile.type || getFileExtension(selectedFile.name)}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedFile(null)
+                              setFormData(prev => ({ ...prev, file: null }))
+                            }}
+                            className="mt-3 text-red-600 hover:text-red-700 text-sm transition-colors inline-flex items-center"
+                          >
+                            <FiTrash2 className="ml-1" />
+                            إزالة الملف
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center">
+                        <FiUpload className="text-4xl text-gray-400 mb-4" />
+                        <p className="text-gray-600 text-lg mb-2">انقر لرفع ملف الكورس</p>
+                        <p className="text-sm text-gray-500 mb-1">PDF, ZIP, DOC, PPT, MP4, MP3</p>
+                        <p className="text-xs text-gray-400">الحد الأقصى 100MB</p>
+                      </div>
+                    )}
+                  </label>
+                </div>
+                
+                {/* إظهار معلومات الملف المختار */}
+                {selectedFile && (
+                  <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        {getFileIcon(selectedFile.name, true)}
+                        <div className="mr-3">
+                          <p className="font-medium text-gray-800">{selectedFile.name}</p>
+                          <p className="text-sm text-gray-600">
+                            {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • 
+                            تم التحديث: {new Date().toLocaleTimeString()}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          // عرض معاينة إذا كان ملف صورة
+                          if (selectedFile.type.startsWith('image/')) {
+                            const reader = new FileReader()
+                            reader.onloadend = () => {
+                              window.open(reader.result as string, '_blank')
+                            }
+                            reader.readAsDataURL(selectedFile)
+                          }
+                        }}
+                        className="text-blue-600 hover:text-blue-700 text-sm flex items-center"
+                      >
+                        <FiEye className="ml-1" />
+                        معاينة
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* صورة الكورس */}
             <div className="space-y-6">
               <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">صورة الكورس</h2>
-              
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">صورة الكورس *</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200">
                   <input
                     type="file"
                     name="image"
-                    onChange={handleFileChange}
+                    onChange={handleImageChange}
                     accept="image/*"
                     required
                     className="hidden"
@@ -460,6 +628,8 @@ Responsive Design
                 </div>
               </div>
             </div>
+
+
 
             {/* زر الإرسال */}
             <div className="pt-8 border-t border-gray-200">

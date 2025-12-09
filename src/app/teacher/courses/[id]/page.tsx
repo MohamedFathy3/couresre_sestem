@@ -28,7 +28,8 @@ interface Course {
   what_you_will_learn: string
   created_at: string
   duration: string
-
+semester:string
+file_path:string
   teacher: {
     id: number
     name: string
@@ -381,7 +382,7 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
                   </div>
                   <div className="flex items-center text-gray-700 bg-white/80 px-4 py-2 rounded-xl backdrop-blur-sm border border-gray-300">
                     <FiBook className="ml-2 text-green-500" />
-                    <span className="font-medium">{course.subject.name}</span>
+                    <span className="font-medium">{course.subject?.name}</span>
                   </div>
                   <div className="flex items-center text-gray-700 bg-white/80 px-4 py-2 rounded-xl backdrop-blur-sm border border-gray-300">
                     <FiStar className="ml-2 text-yellow-500" />
@@ -394,8 +395,8 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
               <div className="flex gap-4 mt-4 lg:mt-0">
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-4 text-center border border-gray-300 min-w-24 transform hover:scale-105 transition-all duration-300">
                   <FiEye className="text-blue-500 text-2xl mx-auto mb-2" />
-                  <div className="text-gray-800 font-bold text-xl">{course.views_count}</div>
-                  <div className="text-blue-600 text-sm">مشاهدة</div>
+                  <div className="text-gray-800 font-bold text-xl">{course.semester}</div>
+                  <div className="text-blue-600 text-sm">فصل دراسي</div>
                 </div>
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-4 text-center border border-gray-300 min-w-24 transform hover:scale-105 transition-all duration-300">
                   <FiUsers className="text-green-500 text-2xl mx-auto mb-2" />
@@ -439,7 +440,31 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
                   <span>{course.details.length} محتوى</span>
                 </div>
               </div>
-
+ 
+        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 shadow-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                <FiFileText className="text-white text-xl" />
+              </div>
+              <div>
+                <div className="text-gray-800 font-bold text-lg">درس</div>
+                <div className="text-green-700 text-sm">
+                  {getFileExtension(course.file_path).toUpperCase()} ملف - يمكنك تحميله الآن
+                </div>
+              </div>
+            </div>
+            <a
+              href={course.file_path}
+              download
+              className="bg-white hover:bg-gray-50 text-green-600 px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg border border-green-300"
+            >
+              <FiDownload />
+              تحميل الملف
+            </a>
+          </div>
+        </div>
+     
               <div className="space-y-6">
                 {course.details.map((detail, index) => (
                   <div 

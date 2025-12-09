@@ -481,7 +481,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="py-4 px-6">
                       <span className="font-medium text-green-600">
-                        ${course.final_price.toFixed(2)}
+                        {/* ${course.final_price.toFixed(2)} */}
                       </span>
                     </td>
                     <td className="py-4 px-6">

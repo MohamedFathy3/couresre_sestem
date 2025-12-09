@@ -311,7 +311,7 @@ export default function SubjectsPage() {
     setEditingSubject(subject)
     setFormData({
       name: subject.name || '',
-      stage_id: subject.stage.id.toString(),
+      stage_id: subject.stage.id?.toString(),
       position: subject.position?.toString() || subject.stage?.postion?.toString() || '1',
       active: subject.active ? '1' : '0',
       image: null

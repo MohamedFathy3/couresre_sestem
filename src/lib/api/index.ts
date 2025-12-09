@@ -2,7 +2,7 @@
 
 import Cookies from 'js-cookie'
 
-const API_URL = '/api'; // بدل ما تستخدم https://back.professionalacademyedu.com/api مباشرة
+const API_URL = '/api'; 
 
 // أنواع البيانات
 export interface Admin {

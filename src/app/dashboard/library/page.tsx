@@ -263,9 +263,10 @@ export default function LibraryManagementPage() {
             <div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Library Management</h1>
               <p className="text-gray-600">
-                Student Items: <span className="font-semibold text-green-600">{studentItems.length}</span>
+                Free resources Items: <span className="font-semibold text-green-600">{studentItems.length}</span>
                 {' • '}
-                Teacher Items: <span className="font-semibold text-blue-600">{teacherItems.length}</span>
+                National identity
+ Items: <span className="font-semibold text-blue-600">{teacherItems.length}</span>
               </p>
             </div>
             
@@ -287,8 +288,8 @@ export default function LibraryManagementPage() {
                 <FiUsers className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Student Libraries</h2>
-                <p className="text-gray-600">Latest resources for students</p>
+                <h2 className="text-xl font-bold text-gray-900">Free resources </h2>
+                <p className="text-gray-600">Latest resources for Free</p>
               </div>
             </div>
 
@@ -307,7 +308,7 @@ export default function LibraryManagementPage() {
                       <div className="flex items-start justify-between mb-3">
                         <FileIcon fileType={fileType} />
                         <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">
-                          Student
+                          resource
                         </span>
                       </div>
                       <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -339,15 +340,18 @@ export default function LibraryManagementPage() {
                 <FiBook className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Teacher Libraries</h2>
-                <p className="text-gray-600">Latest resources for teachers</p>
+                <h2 className="text-xl font-bold text-gray-900">National identity
+</h2>
+                <p className="text-gray-600">Latest resources for National identity
+</p>
               </div>
             </div>
 
             {latestTeacherItems.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 <FiBook className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                <p>No teacher library items yet</p>
+                <p>No National identity
+ library items yet</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -359,7 +363,8 @@ export default function LibraryManagementPage() {
                       <div className="flex items-start justify-between mb-3">
                         <FileIcon fileType={fileType} />
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium">
-                          Teacher
+                          National identity
+
                         </span>
                       </div>
                       <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -430,13 +435,13 @@ export default function LibraryManagementPage() {
                 className="w-full border border-gray-300 text-gray-800 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                 required
               >
-                <option value="student">For Students (student-libraries)</option>
-                <option value="teacher">For Teachers (teacher-libraries)</option>
+                <option value="student">For Free resources</option>
+                <option value="teacher">For National identity</option>
               </select>
               <p className="text-sm text-gray-500 mt-1">
                 {formData.type === 'student' 
-                  ? 'This item will be shown in student-libraries section' 
-                  : 'This item will be shown in teacher-libraries section'
+                  ? 'This item will be shown in free resources section' 
+                  : 'This item will be shown in national identity section'
                 }
               </p>
             </div>
