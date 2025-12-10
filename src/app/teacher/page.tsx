@@ -219,7 +219,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي الطلاب</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي الزائرين</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.students_count}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />

@@ -404,18 +404,22 @@ export default function TeacherProfilePage() {
         <div className="bg-white rounded-3xl p-8 mb-6 shadow-lg border border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4 space-x-reverse">
-              <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg overflow-hidden">
-                {filePreviews.image ? (
-                  <img 
-                    src={filePreviews.image} 
-                    alt={teacher?.name}
-                    className="w-full h-full rounded-2xl object-cover"
-                  />
-                ) : (
-                  <FiUser className="text-white text-3xl" />
-                )}
-              </div>
-              <div>
+            <div className="flex items-center">
+  <div className="relative">
+    <div className="w-20 h-20 bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg overflow-hidden ring-2 ring-white">
+      {filePreviews.image ? (
+        <img 
+          src={filePreviews.image} 
+          alt={teacher?.name}
+          className="w-full h-full rounded-2xl object-cover"
+        />
+      ) : (
+        <FiUser className="text-white text-3xl" />
+      )}
+    </div>
+  </div>
+  
+   <div className='ml-5'>
                 <h1 className="text-3xl font-bold text-gray-800">{teacher?.name}</h1>
                 <p className="text-gray-600 mt-1">{teacher?.email}</p>
                 <div className="flex items-center gap-4 mt-2">
@@ -427,6 +431,8 @@ export default function TeacherProfilePage() {
                   </span>
                 </div>
               </div>
+</div>
+             
             </div>
             <div className="text-right">
               <div className="text-2xl font-bold text-green-600">{teacher?.total_income || 0} ر.س</div>
@@ -779,7 +785,7 @@ export default function TeacherProfilePage() {
                 </div>
 
                 {/* Postal Transfer Section */}
-                <div className="border-t border-gray-200 pt-6 mt-6">
+                {/* <div className="border-t border-gray-200 pt-6 mt-6">
                   <h3 className="text-xl font-semibold text-gray-800 mb-4">تحويل بريدي</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="group">
@@ -834,10 +840,10 @@ export default function TeacherProfilePage() {
                       />
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Wallets Section */}
-                <div className="border-t border-gray-200 pt-6 mt-6">
+                {/* <div className="border-t border-gray-200 pt-6 mt-6">
                   <h3 className="text-xl font-semibold text-gray-800 mb-4">المحافظ الإلكترونية</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="group">
@@ -866,7 +872,7 @@ export default function TeacherProfilePage() {
                       />
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             )}
 
@@ -924,7 +930,7 @@ export default function TeacherProfilePage() {
                   </div>
 
                   {/* Certificate Image */}
-                  <div className="group">
+                  {/* <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
                       صورة الشهادة
                     </label>
@@ -968,10 +974,10 @@ export default function TeacherProfilePage() {
                         <p className="text-green-600 mt-2">تم اختيار: {files.certificate_image.name}</p>
                       )}
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* Experience Image */}
-                  <div className="group">
+                  {/* <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
                       صورة الخبرة
                     </label>
@@ -1015,10 +1021,10 @@ export default function TeacherProfilePage() {
                         <p className="text-green-600 mt-2">تم اختيار: {files.experience_image.name}</p>
                       )}
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* ID Card Front */}
-                  <div className="group">
+                  {/* <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
                       وجه البطاقة الشخصية
                     </label>
@@ -1062,10 +1068,10 @@ export default function TeacherProfilePage() {
                         <p className="text-green-600 mt-2">تم اختيار: {files.id_card_front.name}</p>
                       )}
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* ID Card Back */}
-                  <div className="group">
+                  {/* <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
                       ظهر البطاقة الشخصية
                     </label>
@@ -1109,7 +1115,7 @@ export default function TeacherProfilePage() {
                         <p className="text-green-600 mt-2">تم اختيار: {files.id_card_back.name}</p>
                       )}
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             )}

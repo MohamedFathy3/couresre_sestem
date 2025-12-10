@@ -418,6 +418,7 @@ export default function AddCoursePage() {
                   >
                     <option value="one"> فصل دراسي اول </option>
                     <option value="two">فصل دراسي ثاني</option>
+                    <option value="three">فصل دراسي الثالث</option>
                   </select>
                 </div>
 

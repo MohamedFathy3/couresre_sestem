@@ -267,6 +267,21 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
       setLoading(false)
     }
   }
+const ensureHttps = (url: string): string => {
+  if (!url) return '';
+  
+  // إذا الرابط بيبدأ بـ http:// غيرها لـ https://
+  if (url.startsWith('http://')) {
+    return url.replace('http://', 'https://');
+  }
+  
+  // إذا الرابط مش بيبدأ بـ http أو https، أضف https://
+  if (!url.startsWith('http')) {
+    return `https://${url}`;
+  }
+  
+  return url;
+};
 
   const openVideoModal = (videoUrl: string, title: string) => {
     setSelectedVideo({ url: videoUrl, title })
@@ -332,13 +347,7 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
           </Link>
 
           <div className="flex gap-3">
-            <Link 
-              href={`/teacher/courses/${course.id}/exams`}
-              className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white px-6 py-3 rounded-2xl flex items-center transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-semibold"
-            >
-              <FiBook className="ml-2" />
-              الامتحانات
-            </Link>
+           
              <Link 
               href={`/teacher/courses/${course.id}/students`}
               className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-3 rounded-2xl flex items-center transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-semibold"
@@ -454,14 +463,14 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
                 </div>
               </div>
             </div>
-            <a
-              href={course.file_path}
-              download
-              className="bg-white hover:bg-gray-50 text-green-600 px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg border border-green-300"
-            >
-              <FiDownload />
-              تحميل الملف
-            </a>
+        <a
+  href={ensureHttps(course.file_path || '')}
+  download
+  className="bg-white hover:bg-gray-50 text-green-600 px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg border border-green-300"
+>
+  <FiDownload />
+  تحميل الملف
+</a>
           </div>
         </div>
      

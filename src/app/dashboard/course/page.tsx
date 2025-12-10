@@ -62,87 +62,9 @@ const CourseDetailsModal = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
           {/* الفيديو والإحصائيات */}
-          <div className="space-y-4">
-            {course.intro_video_url ? (
-              (() => {
-                const videoType = getVideoType(course.intro_video_url);
-                
-                switch (videoType) {
-                  case 'youtube':
-                    const youtubeId = getYouTubeId(course.intro_video_url);
-                    return (
-                      <div className="relative rounded-xl overflow-hidden shadow-lg bg-gray-100">
-                        <iframe
-                          src={`https://www.youtube.com/embed/${youtubeId}`}
-                          className="w-full h-48"
-                          frameBorder="0"
-                          allowFullScreen
-                          title="Course introduction video"
-                        />
-                      </div>
-                    );
-                  
-                  case 'vimeo':
-                    const vimeoId = getVimeoId(course.intro_video_url);
-                    return (
-                      <div className="relative rounded-xl overflow-hidden shadow-lg bg-gray-100">
-                        <iframe
-                          src={`https://player.vimeo.com/video/${vimeoId}`}
-                          className="w-full h-48"
-                          frameBorder="0"
-                          allowFullScreen
-                          title="Course introduction video"
-                        />
-                      </div>
-                    );
-                  
-                  default:
-                    return (
-                      <div className="relative rounded-xl overflow-hidden shadow-lg bg-gray-100">
-                        <video 
-                          className="w-full h-48 object-cover"
-                          controls
-                          controlsList="nodownload"
-                          poster={course.image}
-                        >
-                          <source src={course.intro_video_url} type="video/mp4" />
-                          Your browser does not support the video tag.
-                        </video>
-                      </div>
-                    );
-                }
-              })()
-            ) : (
-              <div className="relative rounded-xl overflow-hidden shadow-lg">
-                <img 
-                  src={course.image} 
-                  alt={course.title}
-                  className="w-full h-48 object-cover"
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
-                  <div className="bg-white bg-opacity-80 text-gray-700 p-3 rounded-full">
-                    <FiPlay size={20} />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* الإحصائيات */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-blue-50 rounded-lg p-3 text-center border border-blue-100">
-                <FiUsers className="text-blue-600 text-xl mx-auto mb-1" />
-                <div className="text-gray-900 font-bold">{course.subscribers_count}</div>
-                <div className="text-gray-600 text-sm">Subscribers</div>
-              </div>
-              <div className="bg-green-50 rounded-lg p-3 text-center border border-green-100">
-                <FiBarChart2 className="text-green-600 text-xl mx-auto mb-1" />
-                <div className="text-gray-900 font-bold">{course.views_count}</div>
-                <div className="text-gray-600 text-sm">Views</div>
-              </div>
-            </div>
-          </div>
+         
 
           {/* التفاصيل */}
           <div className="space-y-4">

@@ -288,7 +288,7 @@ export default function TeacherDetailPage() {
           </div>
 
           {/* Commission, Reward and Second Email Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-8">
             {/* Commission Card */}
             <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
@@ -298,60 +298,18 @@ export default function TeacherDetailPage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900">Commission Rate</h3>
-                    <p className="text-gray-600 text-sm">Current commission percentage</p>
+                    <p className="text-black text-sm">Current commission percentage</p>
                   </div>
                 </div>
-                <button
-                  onClick={() => setIsEditingCommission(!isEditingCommission)}
-                  className="p-2 text-gray-400 hover:text-blue-600 transition-colors hover:bg-blue-50 rounded-lg"
-                >
-                  <FiEdit3 className="w-5 h-5" />
-                </button>
+                <h1 className='text-black text-2xl text-bold'>{displayData(teacher.commission)}</h1>
+                
               </div>
 
-              {isEditingCommission ? (
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={commission}
-                      onChange={e => setCommission(Number(e.target.value))}
-                      className="flex-1 p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 font-medium"
-                      placeholder="Enter commission percentage"
-                    />
-                    <span className="text-gray-600 font-medium">%</span>
-                  </div>
-                  <div className="flex space-x-3">
-                    <button
-                      onClick={() => setIsEditingCommission(false)}
-                      className="flex-1 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-medium"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleUpdateCommission}
-                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-                    >
-                      Update
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-3xl font-bold text-gray-900">
-                      {displayData(teacher.commission)}
-                    </p>
-                    <p className="text-gray-600 mt-1 text-sm">Commission rate</p>
-                  </div>
-                </div>
-              )}
+              
             </div>
 
             {/* Reward Card */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+            {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-3">
                   <div className="p-3 bg-green-100 rounded-xl">
@@ -408,10 +366,10 @@ export default function TeacherDetailPage() {
                   </div>
                 </div>
               )}
-            </div>
+            </div> */}
 
             {/* Second Email Card */}
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+            {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-3">
                   <div className="p-3 bg-purple-100 rounded-xl">
@@ -466,7 +424,7 @@ export default function TeacherDetailPage() {
                   </div>
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
 
           {/* Main Content */}
@@ -581,7 +539,7 @@ export default function TeacherDetailPage() {
                 </div>
 
                 {/* E-Wallets */}
-                <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                     <FiDollarSign className="ml-2 text-yellow-500" />
                     E-Wallets
@@ -596,10 +554,10 @@ export default function TeacherDetailPage() {
                       <p className="text-gray-900 font-medium">{displayData(teacher.wallets_number)}</p>
                     </div>
                   </div>
-                </div>
+                </div> */}
 
                 {/* Documents */}
-                <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+                {/* <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                     <FiAward className="ml-2 text-purple-500" />
                     Documents
@@ -638,7 +596,7 @@ export default function TeacherDetailPage() {
                       )}
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

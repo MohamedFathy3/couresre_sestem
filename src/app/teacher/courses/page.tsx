@@ -1198,7 +1198,7 @@ export default function CoursesPage() {
                         <div className="flex items-center gap-2">
                           {getFileIcon(course.file_path)}
                           <span className="text-xs text-gray-700 truncate max-w-[120px]">
-                            ملف الكورس
+                             الملخص
                           </span>
                         </div>
                         <a
@@ -1284,7 +1284,6 @@ export default function CoursesPage() {
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">المرحلة</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">المادة</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">المنهج</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">الملف</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">السعر</th>
                     <th className="p-4 text-right text-sm font-semibold text-gray-700">الإجراءات</th>
                   </tr>
@@ -1339,25 +1338,7 @@ export default function CoursesPage() {
                           
                        
                       </td>
-                      <td className="p-4">
-                        {course.file_path ? (
-                          <div className="flex items-center gap-2 justify-end">
-                            <a
-                              href={course.file_path}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-700 transition-colors flex items-center gap-1"
-                              title="تنزيل ملف الكورس"
-                            >
-                              <FiDownload size={14} />
-                              <span className="text-xs">تحميل</span>
-                            </a>
-                            {getFileIcon(course.file_path)}
-                          </div>
-                        ) : (
-                          <span className="text-gray-400 text-xs">-</span>
-                        )}
-                      </td>
+                    
                       <td className="p-4">
                         <div className="flex flex-col items-end">
                           <div className="flex items-center gap-1 text-yellow-600 font-semibold">
