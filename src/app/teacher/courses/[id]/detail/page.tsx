@@ -92,7 +92,6 @@ const handleZoomLink = (url: string, title: string) => {
   if (url.includes('zoom.us')) {
     window.open(url, '_blank', 'noopener,noreferrer')
     toast.info('جاري فتح رابط Zoom في نافذة جديدة', {
-      icon: '🔗'
     })
   } else {
     window.open(url, '_blank', 'noopener,noreferrer')
