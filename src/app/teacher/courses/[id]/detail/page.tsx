@@ -1,28 +1,29 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { FiEdit, FiSave, FiX, FiTrash2, FiPlus, FiVideo, FiFileText, FiArrowLeft, FiEye, FiDownload, FiCalendar, FiClock, FiPlay, FiExternalLink, FiYoutube, FiFilm, FiLink, FiBook } from 'react-icons/fi'
+import { 
+  FiEdit, FiSave, FiX, FiTrash2, FiPlus, FiFileText, 
+  FiArrowLeft, FiEye, FiDownload, FiCalendar, FiClock, 
+  FiPlay, FiExternalLink, FiYoutube, FiFilm, FiLink, 
+  FiBook 
+} from 'react-icons/fi'
 import { ToastContainer, toast } from 'react-toastify'
 import Link from 'next/link'
 import Layout from '@/components/Layoutteacher'
 import { useParams } from 'next/navigation'
+import 'react-toastify/dist/ReactToastify.css'
 
 interface CourseDetail {
   id: number
   course_id: string
   title: string
-  description: string
-  content_type: string
-  content_link: string
-  file: string
+  description?: string | null
+  content_type?: string | null
+  content_link?: string | null
+  file?: string | null
   created_at: string
-  session_date?: string
-  session_time?: string
-  file_path?: string
-}
-
-interface Course {
-  id: string
-  title: string
+  session_date?: string | null
+  session_time?: string | null
+  file_path?: string | null
 }
 
 interface FileWithPreview {
@@ -30,17 +31,92 @@ interface FileWithPreview {
   preview: string
 }
 
-const VideoModal = ({ isOpen, onClose, videoUrl, title, detail }: { 
-  isOpen: boolean; 
-  onClose: () => void; 
-  videoUrl: string; 
-  title: string;
-  detail: CourseDetail;
-}) => {
-  if (!isOpen) return null;
+// الدوال المساعدة
+const getVideoType = (url: string | null | undefined): string => {
+  if (!url) return 'unknown'
+  
+  if (url.includes('youtube.com') || url.includes('youtu.be')) {
+    return 'youtube'
+  } else if (url.includes('vimeo.com')) {
+    return 'vimeo'
+  } else if (url.includes('zoom.us')) {
+    return 'zoom'
+  } else if (url.match(/\.(mp4|webm|ogg|mov|avi)$/i)) {
+    return 'direct'
+  } else if (url.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt)$/i)) {
+    return 'file'
+  } else {
+    return 'unknown'
+  }
+}
 
-  const videoType = getVideoType(videoUrl);
-  const isZoomLink = videoUrl.includes('zoom.us');
+const getYouTubeId = (url: string): string | null => {
+  if (!url) return null
+  
+  const standardRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/
+  const standardMatch = url.match(standardRegex)
+  if (standardMatch) return standardMatch[1]
+  
+  const liveRegex = /youtube\.com\/live\/([^"&?\/\s]{11})/
+  const liveMatch = url.match(liveRegex)
+  if (liveMatch) return liveMatch[1]
+  
+  const paramsRegex = /youtube\.com\/watch\?.*v=([^"&?\/\s]{11})/
+  const paramsMatch = url.match(paramsRegex)
+  if (paramsMatch) return paramsMatch[1]
+  
+  return null
+}
+
+const getVimeoId = (url: string): string | null => {
+  const regex = /vimeo\.com\/(\d+)/
+  const match = url.match(regex)
+  return match ? match[1] : null
+}
+
+const getFileExtension = (path: string | null | undefined): string => {
+  if (!path) return 'file'
+  return path.split('.').pop()?.toLowerCase() || 'file'
+}
+
+const formatTimeForAPI = (time: string | null | undefined): string => {
+  if (!time) return ''
+  if (time.includes(':')) {
+    const parts = time.split(':')
+    return `${parts[0]}:${parts[1]}`
+  }
+  return time
+}
+
+const handleZoomLink = (url: string, title: string) => {
+  if (url.includes('zoom.us')) {
+    window.open(url, '_blank', 'noopener,noreferrer')
+    toast.info('جاري فتح رابط Zoom في نافذة جديدة', {
+      icon: '🔗'
+    })
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+}
+
+// VideoModal Component
+const VideoModal = ({ 
+  isOpen, 
+  onClose, 
+  videoUrl, 
+  title, 
+  detail 
+}: { 
+  isOpen: boolean
+  onClose: () => void
+  videoUrl: string
+  title: string
+  detail: CourseDetail
+}) => {
+  if (!isOpen) return null
+
+  const videoType = getVideoType(videoUrl)
+  const isZoomLink = videoUrl.includes('zoom.us')
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-lg flex items-center justify-center z-50 p-4 animate-fadeIn">
@@ -80,8 +156,8 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title, detail }: {
               <div className="flex gap-4">
                 <button
                   onClick={() => {
-                    window.open(videoUrl, '_blank', 'noopener,noreferrer');
-                    onClose();
+                    window.open(videoUrl, '_blank', 'noopener,noreferrer')
+                    onClose()
                   }}
                   className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2"
                 >
@@ -180,17 +256,22 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title, detail }: {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-// PDF Modal Component - جديد لعرض PDF
-const PDFModal = ({ isOpen, onClose, pdfUrl, title }: { 
-  isOpen: boolean; 
-  onClose: () => void; 
-  pdfUrl: string; 
-  title: string;
+// PDF Modal Component
+const PDFModal = ({ 
+  isOpen, 
+  onClose, 
+  pdfUrl, 
+  title 
+}: { 
+  isOpen: boolean
+  onClose: () => void
+  pdfUrl: string
+  title: string
 }) => {
-  if (!isOpen) return null;
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-lg flex items-center justify-center z-50 p-4 animate-fadeIn">
@@ -234,224 +315,10 @@ const PDFModal = ({ isOpen, onClose, pdfUrl, title }: {
         </div>
       </div>
     </div>
-  );
-};
-
-// الدوال المساعدة المحسنة
-function getVideoType(url: string) {
-  if (!url) return 'unknown';
-  
-  if (url.includes('youtube.com') || url.includes('youtu.be')) {
-    return 'youtube';
-  } else if (url.includes('vimeo.com')) {
-    return 'vimeo';
-  } else if (url.includes('zoom.us')) {
-    return 'zoom';
-  } else if (url.match(/\.(mp4|webm|ogg|mov|avi)$/i)) {
-    return 'direct';
-  } else if (url.match(/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt)$/i)) {
-    return 'file';
-  } else {
-    return 'unknown';
-  }
+  )
 }
 
-function getYouTubeId(url: string): string | null {
-  if (!url) return null;
-  
-  const standardRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-  const standardMatch = url.match(standardRegex);
-  if (standardMatch) return standardMatch[1];
-  
-  const liveRegex = /youtube\.com\/live\/([^"&?\/\s]{11})/;
-  const liveMatch = url.match(liveRegex);
-  if (liveMatch) return liveMatch[1];
-  
-  const paramsRegex = /youtube\.com\/watch\?.*v=([^"&?\/\s]{11})/;
-  const paramsMatch = url.match(paramsRegex);
-  if (paramsMatch) return paramsMatch[1];
-  
-  return null;
-}
-
-function getVimeoId(url: string): string | null {
-  const regex = /vimeo\.com\/(\d+)/;
-  const match = url.match(regex);
-  return match ? match[1] : null;
-}
-
-function getFileName(path: string): string {
-  return path.split('/').pop() || 'ملف';
-}
-
-function getFileExtension(path: string): string {
-  return path.split('.').pop()?.toLowerCase() || 'file';
-}
-
-const formatTimeForAPI = (time: string): string => {
-  if (!time) return '';
-  if (time.includes(':')) {
-    const parts = time.split(':');
-    return `${parts[0]}:${parts[1]}`;
-  }
-  return time;
-};
-
-const handleZoomLink = (url: string, title: string) => {
-  if (url.includes('zoom.us')) {
-    window.open(url, '_blank', 'noopener,noreferrer');
-    toast.info('جاري فتح رابط Zoom في نافذة جديدة', {
-      icon: <span>🔗</span>
-    });
-  } else {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
-};
-
-const renderContent = (
-  detail: CourseDetail, 
-  onOpenPDFModal: (url: string, title: string) => void
-) => {
-  const videoType = getVideoType(detail.content_link);
-  const isZoom = detail.content_type === 'zoom';
-  const hasFile = !!detail.file_path;
-  const fileExtension = detail.file_path ? getFileExtension(detail.file_path) : '';
-  const isPDF = fileExtension === 'pdf';
-  
-  return (
-    <div className="space-y-4">
-      {/* عرض الفيديو إذا كان موجوداً */}
-      {detail.content_link && videoType !== 'unknown' && !isZoom && videoType !== 'file' && (
-        <div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl overflow-hidden shadow-lg border border-gray-300">
-          {videoType === 'youtube' ? (
-            <iframe
-              className="w-full h-full"
-              src={`https://www.youtube.com/embed/${getYouTubeId(detail.content_link)}`}
-              title={detail.title}
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          ) : videoType === 'vimeo' ? (
-            <iframe
-              className="w-full h-full"
-              src={`https://player.vimeo.com/video/${getVimeoId(detail.content_link)}`}
-              title={detail.title}
-              frameBorder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-            />
-          ) : (
-            <video 
-              className="w-full h-full"
-              controls
-              controlsList="nodownload"
-              preload="metadata"
-            >
-              <source src={detail.content_link} type="video/mp4" />
-              <source src={detail.content_link} type="video/webm" />
-              المتصفح لا يدعم تشغيل الفيديو
-            </video>
-          )}
-        </div>
-      )}
-      
-      {/* عرض الملف المرفق إذا كان موجوداً */}
-      {hasFile && (
-        <div className={`bg-gradient-to-r rounded-xl p-4 border transition-all duration-300 ${
-          isPDF 
-            ? 'from-red-50 to-red-100 border-red-200 hover:border-red-300' 
-            : 'from-blue-50 to-blue-100 border-blue-200 hover:border-blue-300'
-        }`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 space-x-reverse">
-              <div className={`p-2 rounded-lg ${
-                isPDF ? 'bg-red-600' : 'bg-blue-600'
-              }`}>
-                {isPDF ? (
-                  <FiBook className="text-white text-xl" />
-                ) : (
-                  <FiFileText className="text-white text-xl" />
-                )}
-              </div>
-              <div>
-                <div className="text-gray-800 font-medium">
-                  {isPDF ? 'مستند PDF' : 'ملف مرفق'}
-                </div>
-                <div className={`text-sm ${
-                  isPDF ? 'text-red-600' : 'text-blue-600'
-                }`}>
-                  درس
-                </div>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              {isPDF ? (
-                <>
-                  <button
-                    onClick={() => onOpenPDFModal(detail.file_path || '', detail.title)}
-                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-                  >
-                    <FiEye />
-                    معاينة
-                  </button>
-                  <a
-                    href={detail.file_path}
-                    download
-                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-                  >
-                    <FiDownload />
-                    تحميل
-                  </a>
-                </>
-              ) : (
-                <a
-                  href={detail.file_path}
-                  download
-                  className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-                >
-                  <FiDownload />
-                  تحميل الملف
-                </a>
-              )}
-            </div>
-          </div>
-          
-          {/* معلومات إضافية عن الملف */}
-          <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-            <span>نوع الملف: {fileExtension.toUpperCase()}</span>
-            <span>حجم: --</span>
-          </div>
-        </div>
-      )}
-      
-      {/* إذا كان Zoom */}
-      {isZoom && detail.content_link && (
-        <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200 hover:border-purple-300 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 space-x-reverse">
-              <div className="p-2 bg-purple-600 rounded-lg">
-                <FiLink className="text-white text-xl" />
-              </div>
-              <div>
-                <div className="text-gray-800 font-medium">جلسة Zoom</div>
-                <div className="text-purple-600 text-sm">انضم الآن</div>
-              </div>
-            </div>
-            <button
-              onClick={() => handleZoomLink(detail.content_link, detail.title)}
-              className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-            >
-              <FiExternalLink />
-              انضم للجلسة
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
+// Main Component
 export default function CourseDetailsPage() {
   const params = useParams()
   const courseId = params.id as string
@@ -459,18 +326,14 @@ export default function CourseDetailsPage() {
   const [courseDetails, setCourseDetails] = useState<CourseDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<number | null>(null)
-  const [editForm, setEditForm] = useState<Partial<CourseDetail>>({})
+  const [editForm, setEditForm] = useState<Partial<CourseDetail & { fileToUpload?: File }>>({})
   const [showAddForm, setShowAddForm] = useState(false)
   const [selectedVideo, setSelectedVideo] = useState<{url: string, title: string, detail: CourseDetail} | null>(null)
   const [selectedPDF, setSelectedPDF] = useState<{url: string, title: string} | null>(null)
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false)
+  const [savingId, setSavingId] = useState<number | null>(null)
   
-  const handleOpenPDF = (pdfUrl: string, title: string) => {
-  setSelectedPDF({ url: pdfUrl, title });
-  setIsPDFModalOpen(true);
-};
-
   const [newDetail, setNewDetail] = useState({
     course_id: courseId || '',
     title: '',
@@ -481,19 +344,31 @@ export default function CourseDetailsPage() {
     session_date: '',
     session_time: ''
   })
-  const API_URL = '/api';
+  
+  const API_URL = '/api'
 
-  const openVideoModal = (videoUrl: string, title: string, detail: CourseDetail) => {
-    const videoType = getVideoType(videoUrl);
-    const isPDF = getFileExtension(videoUrl) === 'pdf';
+  // Event Handlers
+  const handleOpenPDF = (pdfUrl: string, title: string) => {
+    setSelectedPDF({ url: pdfUrl, title })
+    setIsPDFModalOpen(true)
+  }
+
+  const openVideoModal = (videoUrl: string | null | undefined, title: string, detail: CourseDetail) => {
+    if (!videoUrl) {
+      toast.error('لا يوجد رابط للعرض')
+      return
+    }
+    
+    const videoType = getVideoType(videoUrl)
+    const isPDF = getFileExtension(videoUrl) === 'pdf'
     
     if (videoUrl.includes('zoom.us') || videoType === 'file' || isPDF) {
-      handleZoomLink(videoUrl, title);
+      handleZoomLink(videoUrl, title)
     } else {
-      setSelectedVideo({ url: videoUrl, title, detail });
-      setIsVideoModalOpen(true);
+      setSelectedVideo({ url: videoUrl, title, detail })
+      setIsVideoModalOpen(true)
     }
-  };
+  }
 
   const fetchCourseDetails = async () => {
     try {
@@ -515,9 +390,7 @@ export default function CourseDetailsPage() {
       
       if (data.status === 200) {
         setCourseDetails(data.data || [])
-        toast.success(`تم تحميل ${data.data?.length || 0} تفصيل بنجاح`, {
-          icon: <span>📚</span>
-        })
+        toast.success(`تم تحميل ${data.data?.length || 0} تفصيل بنجاح`)
       } else {
         toast.error('حدث خطأ في تحميل التفاصيل')
       }
@@ -529,50 +402,76 @@ export default function CourseDetailsPage() {
   }
 
   useEffect(() => {
-    fetchCourseDetails()
+    if (courseId) {
+      fetchCourseDetails()
+    }
   }, [courseId])
 
   const handleEdit = (detail: CourseDetail) => {
     setEditingId(detail.id)
     setEditForm({ 
-      ...detail,
+      title: detail.title || '',
+      description: detail.description || '',
+      content_type: detail.content_type || null,
+      content_link: detail.content_link || '',
       session_time: detail.session_time ? formatTimeForAPI(detail.session_time) : ''
     })
   }
 
   const handleSave = async (id: number) => {
+    setSavingId(id)
+    
     try {
       const payload = new FormData()
       payload.append('course_id', courseId)
 
-      Object.entries(editForm).forEach(([key, value]) => {
-        if (value !== null && value !== undefined && value !== '') {
-          if (key === 'session_time') {
-            payload.append(key, formatTimeForAPI(value as string));
-          } else {
-            payload.append(key, value as string);
-          }
-        }
-      })
+      if (editForm.title?.trim()) {
+        payload.append('title', editForm.title.trim())
+      }
+      
+      if (editForm.description?.trim()) {
+        payload.append('description', editForm.description.trim())
+      } else if (editForm.description === '') {
+        payload.append('description', '')
+      }
+      
+      if (editForm.content_link?.trim()) {
+        payload.append('content_link', editForm.content_link.trim())
+      } else if (editForm.content_link === '') {
+        payload.append('content_link', '')
+      }
+      
+      if (editForm.content_type !== null && editForm.content_type !== undefined) {
+        payload.append('content_type', editForm.content_type)
+      }
+      
+      if (editForm.fileToUpload instanceof File) {
+        payload.append('file', editForm.fileToUpload)
+      }
 
       const res = await fetch(`${API_URL}/course-detail/update/${id}`, {
         method: 'POST',
         body: payload
       })
+      
       const data = await res.json()
 
       if (data.message === "Course detail updated successfully") {
-        toast.success('تم التحديث بنجاح')
+        toast.success('تم التعديل بنجاح')
         setEditingId(null)
         setEditForm({})
+        setSavingId(null)
         fetchCourseDetails()
       } else {
+        setSavingId(null)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Object.values(data.errors).forEach((error: any) => {
+        Object.values(data.errors || {}).forEach((error: any) => {
           toast.error(error[0])
         })
       }
     } catch (err) {
+      setSavingId(null)
+      console.error('Error updating detail:', err)
       toast.error('حدث خطأ أثناء التحديث')
     }
   }
@@ -580,21 +479,42 @@ export default function CourseDetailsPage() {
   const handleCancelEdit = () => {
     setEditingId(null)
     setEditForm({})
+    setSavingId(null)
   }
 
   const handleAddDetail = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]') as HTMLButtonElement
+    if (submitBtn) {
+      submitBtn.disabled = true
+      submitBtn.innerHTML = '<span class="flex items-center gap-2"><div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div> جاري الإضافة...</span>'
+    }
+    
     try {
+      if (!newDetail.title.trim()) {
+        toast.error('العنوان مطلوب')
+        return
+      }
+      
+      if (newDetail.file.length === 0) {
+        toast.error('الملف مطلوب')
+        return
+      }
+      
       const payload = new FormData()
       payload.append('course_id', newDetail.course_id)
-      payload.append('title', newDetail.title)
-      payload.append('description', newDetail.description)
-      payload.append('content_type', newDetail.content_type)
-      payload.append('content_link', newDetail.content_link)
       
-      if (newDetail.content_type === 'zoom') {
-        payload.append('session_date', newDetail.session_date)
-        payload.append('session_time', formatTimeForAPI(newDetail.session_time))
+      if (newDetail.title.trim()) {
+        payload.append('title', newDetail.title.trim())
+      }
+      
+      if (newDetail.description?.trim()) {
+        payload.append('description', newDetail.description.trim())
+      }
+      
+      if (newDetail.content_link?.trim()) {
+        payload.append('content_link', newDetail.content_link.trim())
       }
       
       newDetail.file.forEach(file => {
@@ -605,10 +525,12 @@ export default function CourseDetailsPage() {
         method: 'POST',
         body: payload
       })
+      
       const data = await res.json()
 
       if (data.message === "Course detail added successfully") {
         toast.success('تم الإضافة بنجاح')
+        
         setShowAddForm(false)
         setNewDetail({
           course_id: courseId || '',
@@ -620,58 +542,58 @@ export default function CourseDetailsPage() {
           session_date: '',
           session_time: ''
         })
+        
         fetchCourseDetails()
+        
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Object.values(data.errors).forEach((error: any) => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Object.values(data.errors || {}).forEach((error: any) => {
           toast.error(error[0])
         })
       }
     } catch (err) {
+      console.error('Error adding detail:', err)
       toast.error('حدث خطأ أثناء الإضافة')
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.innerHTML = '<span class="flex items-center gap-2"><FiPlus class="ml-2" /> إضافة التفصيل</span>'
+      }
     }
   }
 
-const handleDelete = async (id: number) => {
-  if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟')) return
+  const handleDelete = async (id: number) => {
+    if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟')) return
 
-  try {
-    toast.info('جاري حذف التفصيل...', {
-      icon: <span>⏳</span>,
-      autoClose: 2000
-    })
+    try {
+      toast.info('جاري حذف التفصيل...', {
+        autoClose: 2000
+      })
 
-    const res = await fetch(`${API_URL}/course-detail/delete`, {
-      method: 'DELETE', // أو POST حسب ما يحتاجه الـ backend
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({
-        items: [id]
+      const res = await fetch(`${API_URL}/course-detail/delete`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          items: [id]
+        })
       })
-    })
-    
-    const data = await res.json()
+      
+      const data = await res.json()
 
-    if (res.ok && data.message === "Item has been deleted successfully") {
-      // تحديث الشرط هنا للرسالة الجديدة
-      toast.success('تم الحذف بنجاح', {
-        icon: <span>✅</span>
-      })
-      fetchCourseDetails()
-    } else {
-      toast.error(data.message || 'فشل في الحذف', {
-        icon: <span>❌</span>
-      })
+      if (res.ok && data.message === "Item has been deleted successfully") {
+        toast.success('تم الحذف بنجاح')
+        fetchCourseDetails()
+      } else {
+        toast.error(data.message || 'فشل في الحذف')
+      }
+    } catch (err) {
+      console.error('خطأ في الحذف:', err)
+      toast.error('حدث خطأ أثناء الحذف. حاول مرة أخرى')
     }
-  } catch (err) {
-    console.error('خطأ في الحذف:', err)
-    toast.error('حدث خطأ أثناء الحذف. حاول مرة أخرى', {
-      icon: <span>🚫</span>
-    })
   }
-}
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -694,6 +616,139 @@ const handleDelete = async (id: number) => {
       ...newDetail,
       file: updatedFiles
     })
+  }
+
+  const renderContent = (detail: CourseDetail) => {
+    const videoType = getVideoType(detail.content_link)
+    const isZoom = detail.content_type === 'zoom'
+    const hasFile = !!detail.file_path
+    const fileExtension = getFileExtension(detail.file_path)
+    const isPDF = fileExtension === 'pdf'
+    
+    return (
+      <div className="space-y-4">
+        {detail.content_link && videoType !== 'unknown' && !isZoom && videoType !== 'file' && (
+          <div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl overflow-hidden shadow-lg border border-gray-300">
+            {videoType === 'youtube' ? (
+              <iframe
+                className="w-full h-full"
+                src={`https://www.youtube.com/embed/${getYouTubeId(detail.content_link || '')}`}
+                title={detail.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : videoType === 'vimeo' ? (
+              <iframe
+                className="w-full h-full"
+                src={`https://player.vimeo.com/video/${getVimeoId(detail.content_link || '')}`}
+                title={detail.title}
+                frameBorder="0"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+              />
+            ) : (
+              <video 
+                className="w-full h-full"
+                controls
+                controlsList="nodownload"
+                preload="metadata"
+              >
+                <source src={detail.content_link || ''} type="video/mp4" />
+                <source src={detail.content_link || ''} type="video/webm" />
+                المتصفح لا يدعم تشغيل الفيديو
+              </video>
+            )}
+          </div>
+        )}
+        
+        {hasFile && detail.file_path && (
+          <div className={`bg-gradient-to-r rounded-xl p-4 border transition-all duration-300 ${
+            isPDF 
+              ? 'from-red-50 to-red-100 border-red-200 hover:border-red-300' 
+              : 'from-blue-50 to-blue-100 border-blue-200 hover:border-blue-300'
+          }`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3 space-x-reverse">
+                <div className={`p-2 rounded-lg ${isPDF ? 'bg-red-600' : 'bg-blue-600'}`}>
+                  {isPDF ? (
+                    <FiBook className="text-white text-xl" />
+                  ) : (
+                    <FiFileText className="text-white text-xl" />
+                  )}
+                </div>
+                <div>
+                  <div className="text-gray-800 font-medium">
+                    {isPDF ? 'مستند PDF' : 'ملف مرفق'}
+                  </div>
+                  <div className={`text-sm ${isPDF ? 'text-red-600' : 'text-blue-600'}`}>
+                    درس
+                  </div>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                {isPDF ? (
+                  <>
+                    <button
+                      onClick={() => handleOpenPDF(detail.file_path || '', detail.title)}
+                      className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
+                    >
+                      <FiEye />
+                      معاينة
+                    </button>
+                    <a
+                      href={detail.file_path}
+                      download
+                      className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
+                    >
+                      <FiDownload />
+                      تحميل
+                    </a>
+                  </>
+                ) : (
+                  <a
+                    href={detail.file_path}
+                    download
+                    className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
+                  >
+                    <FiDownload />
+                    تحميل الملف
+                  </a>
+                )}
+              </div>
+            </div>
+            
+            <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+              <span>نوع الملف: {fileExtension.toUpperCase()}</span>
+              <span>حجم: --</span>
+            </div>
+          </div>
+        )}
+        
+        {isZoom && detail.content_link && (
+          <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200 hover:border-purple-300 transition-all duration-300">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3 space-x-reverse">
+                <div className="p-2 bg-purple-600 rounded-lg">
+                  <FiLink className="text-white text-xl" />
+                </div>
+                <div>
+                  <div className="text-gray-800 font-medium">جلسة Zoom</div>
+                  <div className="text-purple-600 text-sm">انضم الآن</div>
+                </div>
+              </div>
+              <button
+                onClick={() => handleZoomLink(detail.content_link || '', detail.title)}
+                className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
+              >
+                <FiExternalLink />
+                انضم للجلسة
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
   }
 
   if (loading) {
@@ -733,7 +788,7 @@ const handleDelete = async (id: number) => {
             className="inline-flex items-center bg-white hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-2xl transition-all duration-300 transform hover:-translate-x-2 shadow-lg hover:shadow-xl border border-gray-200"
           >
             <FiArrowLeft className="ml-2" />
-            العودة إلى الكورسات
+            العودة إلى الدروس
           </Link>
 
           <button 
@@ -748,7 +803,7 @@ const handleDelete = async (id: number) => {
         <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold text-gray-800">
-              إدارة محتوى الكورس
+              إدارة محتوى الدرس
             </h1>
             <div className="text-gray-600 bg-gray-100 px-4 py-2 rounded-xl border border-gray-300">
               {courseDetails.length} عنصر
@@ -777,6 +832,7 @@ const handleDelete = async (id: number) => {
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
                         placeholder="العنوان"
                       />
+                      
                       <textarea
                         value={editForm.description || ''}
                         onChange={(e) => setEditForm({...editForm, description: e.target.value})}
@@ -784,52 +840,73 @@ const handleDelete = async (id: number) => {
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
                         placeholder="الوصف"
                       />
-                      <select
-                        value={editForm.content_type || ''}
-                        onChange={(e) => setEditForm({...editForm, content_type: e.target.value})}
-                        className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                      >
-                        <option value="video">فيديو</option>
-                        <option value="zoom">Zoom</option>
-                      </select>
+                      
                       <input
                         type="url"
                         value={editForm.content_link || ''}
                         onChange={(e) => setEditForm({...editForm, content_link: e.target.value})}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="رابط المحتوى"
+                        placeholder="رابط المحتوى (اختياري)"
                       />
                       
-                      {editForm.content_type === 'zoom' && (
-                        <div className="grid grid-cols-2 gap-3 p-3 bg-blue-50 rounded-xl border border-blue-200">
-                          <div>
-                            <label className="block text-sm text-gray-600 mb-1">تاريخ الجلسة</label>
-                            <input
-                              type="date"
-                              value={editForm.session_date || ''}
-                              onChange={(e) => setEditForm({...editForm, session_date: e.target.value})}
-                              className="w-full bg-white border border-gray-300 rounded-xl p-2 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm text-gray-600 mb-1">وقت الجلسة</label>
-                            <input
-                              type="time"
-                              value={editForm.session_time || ''}
-                              onChange={(e) => setEditForm({...editForm, session_time: e.target.value})}
-                              className="w-full bg-white border border-gray-300 rounded-xl p-2 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                            />
-                          </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          تحديث الملف (اختياري)
+                        </label>
+                        <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 hover:border-gray-400 transition-all">
+                          <input
+                            type="file"
+                            onChange={(e) => {
+                              if (e.target.files && e.target.files[0]) {
+                                setEditForm({
+                                  ...editForm,
+                                  fileToUpload: e.target.files[0]
+                                })
+                              }
+                            }}
+                            className="w-full bg-white rounded-xl p-2 text-gray-800"
+                            accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
+                          />
+                          <p className="text-xs text-gray-500 mt-2">
+                            اتركه فارغاً للحفاظ على الملف الحالي
+                          </p>
                         </div>
-                      )}
+                        
+                        {detail.file_path && !editForm.fileToUpload && (
+                          <div className="mt-2 bg-green-50 border border-green-200 rounded-lg p-3">
+                            <div className="flex items-center gap-2">
+                              <FiFileText className="text-green-600" />
+                              <span className="text-sm text-gray-700">الملف الحالي:</span>
+                              <a 
+                                href={detail.file_path} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:text-blue-700 text-sm"
+                              >
+                                {detail.file_path?.split('/').pop()}
+                              </a>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                       
                       <div className="flex gap-2 pt-2">
                         <button
                           onClick={() => handleSave(detail.id)}
-                          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-3 rounded-xl flex items-center justify-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg border border-blue-500"
+                          disabled={savingId === detail.id}
+                          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-3 rounded-xl flex items-center justify-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg border border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
                         >
-                          <FiSave className="ml-2" />
-                          حفظ
+                          {savingId === detail.id ? (
+                            <span className="flex items-center gap-2">
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                              جاري الحفظ...
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-2">
+                              <FiSave className="ml-2" />
+                              حفظ
+                            </span>
+                          )}
                         </button>
                         <button
                           onClick={handleCancelEdit}
@@ -868,24 +945,6 @@ const handleDelete = async (id: number) => {
                       </p>
                       
                       <div className="flex items-center justify-between text-sm mb-4">
-                        <span className={`px-3 py-1.5 rounded-xl flex items-center ${
-                          detail.content_type === 'video' 
-                            ? 'bg-blue-50 border border-blue-200 text-blue-700' 
-                            : 'bg-purple-50 border border-purple-200 text-purple-700'
-                        } font-medium`}>
-                          {detail.content_type === 'video' ? (
-                            <>
-                              <FiVideo className="ml-1" />
-                              فيديو
-                            </>
-                          ) : (
-                            <>
-                              <FiLink className="ml-1" />
-                              Zoom
-                            </>
-                          )}
-                        </span>
-                        
                         {detail.content_type === 'zoom' && detail.session_date && (
                           <div className="flex items-center text-yellow-700 bg-yellow-50 px-3 py-1 rounded-xl border border-yellow-200">
                             <FiCalendar className="ml-1" />
@@ -900,10 +959,8 @@ const handleDelete = async (id: number) => {
                         )}
                       </div>
                       
-                      {/* عرض المحتوى */}
-{renderContent(detail, handleOpenPDF)}
+                      {renderContent(detail)}
                       
-                      {/* زر التشغيل للفيديوهات */}
                       {detail.content_link && !detail.content_link.includes('zoom.us') && getVideoType(detail.content_link) !== 'file' && getFileExtension(detail.content_link) !== 'pdf' && (
                         <button
                           onClick={() => openVideoModal(detail.content_link, detail.title, detail)}
@@ -914,8 +971,7 @@ const handleDelete = async (id: number) => {
                         </button>
                       )}
                       
-                      {/* زر فتح Zoom والملفات */}
-                      {(detail.content_link.includes('zoom.us') || getVideoType(detail.content_link) === 'file' || getFileExtension(detail.content_link) === 'pdf') && (
+                      {(detail.content_link?.includes('zoom.us') || getVideoType(detail.content_link) === 'file' || getFileExtension(detail.content_link) === 'pdf') && (
                         <button
                           onClick={() => openVideoModal(detail.content_link, detail.title, detail)}
                           className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl mt-3 border border-green-500"
@@ -932,11 +988,9 @@ const handleDelete = async (id: number) => {
           )}
         </div>
 
-        {/* نموذج الإضافة */}
         {showAddForm && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fadeIn">
             <div className="bg-white rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 animate-scaleIn">
-              {/* Header */}
               <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
                 <h2 className="text-2xl font-bold text-gray-800">إضافة تفصيل جديد</h2>
                 <button 
@@ -947,136 +1001,148 @@ const handleDelete = async (id: number) => {
                 </button>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleAddDetail} className="space-y-6">
-                {/* العنوان */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">العنوان</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                    <span className="text-red-500 ml-1">*</span>
+                    العنوان
+                  </label>
                   <input
                     type="text"
                     value={newDetail.title}
                     onChange={(e) => setNewDetail({...newDetail, title: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
+                    placeholder="عنوان التفصيل (مطلوب)"
                     required
-                    placeholder="عنوان التفصيل"
                   />
                 </div>
 
-                {/* الوصف */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">الوصف</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    الوصف (اختياري)
+                  </label>
                   <textarea
                     value={newDetail.description}
                     onChange={(e) => setNewDetail({...newDetail, description: e.target.value})}
                     rows={3}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    required
-                    placeholder="وصف التفصيل"
+                    placeholder="وصف التفصيل (اختياري)"
                   />
                 </div>
 
-                {/* نوع المحتوى */}
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">نوع المحتوى</label>
-                  <select
-                    value={newDetail.content_type}
-                    onChange={(e) => setNewDetail({...newDetail, content_type: e.target.value})}
-                    className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    required
-                  >
-                    <option value="video">فيديو</option>
-                    <option value="zoom">Zoom</option>
-                  </select>
-                </div> */}
-
-                {/* رابط المحتوى */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">رابط المحتوى</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    رابط المحتوى (اختياري)
+                  </label>
                   <input
                     type="url"
                     value={newDetail.content_link}
                     onChange={(e) => setNewDetail({...newDetail, content_link: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="https://example.com"
+                    placeholder="https://example.com (اختياري)"
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    يمكنك إضافة رابط فيديو من YouTube أو Vimeo أو أي منصة (اختياري)
+                  </p>
                 </div>
 
-                {/* حقول التاريخ والوقت لـ Zoom */}
-                {/* {newDetail.content_type === 'zoom' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-blue-50 rounded-xl border-2 border-blue-200">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-                        <FiCalendar className="ml-1" />
-                        تاريخ الجلسة
-                      </label>
-                      <input
-                        type="date"
-                        value={newDetail.session_date}
-                        onChange={(e) => setNewDetail({...newDetail, session_date: e.target.value})}
-                        className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
-                        <FiClock className="ml-1" />
-                        وقت الجلسة
-                      </label>
-                      <input
-                        type="time"
-                        value={newDetail.session_time}
-                        onChange={(e) => setNewDetail({...newDetail, session_time: e.target.value})}
-                        className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        required
-                      />
-                    </div>
-                  </div>
-                )} */}
-
-                {/* رفع ملفات متعددة */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">رفع ملفات (اختياري)</label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 transition-all hover:border-gray-400 bg-gray-50">
+                  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                    <span className="text-red-500 ml-1">*</span>
+                    رفع ملف
+                  </label>
+                  <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${
+                    newDetail.file.length > 0 
+                      ? 'border-green-500 bg-green-50' 
+                      : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+                  }`}>
+                    <div className="text-center mb-4">
+                      <div className="mx-auto w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                        <FiFileText className="text-blue-600 text-xl" />
+                      </div>
+                      <p className="text-gray-700 font-medium mb-1">اسحب وأفلت الملف هنا</p>
+                      <p className="text-gray-500 text-sm">أو انقر للاختيار من جهازك</p>
+                      <p className="text-xs text-gray-400 mt-2">يدعم: PDF, DOC, DOCX, PPT, XLS, ZIP</p>
+                    </div>
+                    
                     <input
                       type="file"
-                      multiple
                       onChange={handleFileChange}
                       className="w-full bg-white rounded-xl p-2 text-gray-800"
+                      accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
+                      required={newDetail.file.length === 0}
                     />
                     
-                    {/* عرض الملفات المختارة */}
                     {newDetail.file.length > 0 && (
-                      <div className="mt-4 space-y-2">
-                        <p className="text-sm text-gray-600">الملفات المختارة:</p>
+                      <div className="mt-6">
+                        <p className="text-sm text-gray-600 mb-3 font-medium">الملف المختار:</p>
                         {newDetail.file.map((file, index) => (
-                          <div key={index} className="flex justify-between items-center bg-white p-3 rounded-lg border border-gray-300">
-                            <span className="text-gray-800 text-sm truncate max-w-xs">{file.file.name}</span>
+                          <div key={index} className="flex justify-between items-center bg-white p-4 rounded-lg border border-gray-300 mb-2 shadow-sm">
+                            <div className="flex items-center gap-3">
+                              <div className={`p-2 rounded-lg ${
+                                getFileExtension(file.file.name) === 'pdf' 
+                                  ? 'bg-red-100 text-red-600' 
+                                  : 'bg-blue-100 text-blue-600'
+                              }`}>
+                                {getFileExtension(file.file.name) === 'pdf' ? (
+                                  <FiBook size={20} />
+                                ) : (
+                                  <FiFileText size={20} />
+                                )}
+                              </div>
+                              <div>
+                                <span className="text-gray-800 font-medium block">{file.file.name}</span>
+                                <span className="text-gray-500 text-xs">
+                                  {(file.file.size / 1024 / 1024).toFixed(2)} MB
+                                </span>
+                              </div>
+                            </div>
                             <button 
                               type="button" 
                               onClick={() => removeFile(index)}
-                              className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110"
+                              className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110 bg-red-50 p-2 rounded-lg"
                             >
                               <FiX size={16} />
                             </button>
                           </div>
                         ))}
+                        
+                        <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
+                          <span className="text-sm text-gray-600">
+                            {newDetail.file.length} ملف
+                          </span>
+                          <span className="text-sm text-green-600 font-medium">
+                            ✓ تم اختيار الملف
+                          </span>
+                        </div>
                       </div>
                     )}
                   </div>
+                  
+                  {newDetail.file.length === 0 && (
+                    <p className="text-xs text-red-500 mt-2">
+                      ⚠️ يجب اختيار ملف واحد على الأقل
+                    </p>
+                  )}
                 </div>
 
-                {/* الأزرار */}
                 <div className="flex gap-4 pt-6 justify-end border-t border-gray-200">
                   <button
                     type="submit"
-                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl flex items-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl font-semibold border border-blue-500"
+                    className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl flex items-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl font-semibold border border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg"
+                    disabled={newDetail.title.trim() === '' || newDetail.file.length === 0}
+                    id="submit-btn"
                   >
                     <FiPlus className="ml-2" />
                     إضافة التفصيل
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowAddForm(false)}
+                    onClick={() => {
+                      if (newDetail.file.length === 0 || window.confirm('هل أنت متأكد من الإلغاء؟ سيتم فقدان البيانات.')) {
+                        setShowAddForm(false)
+                      }
+                    }}
                     className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg border border-gray-300"
                   >
                     إلغاء
@@ -1087,16 +1153,16 @@ const handleDelete = async (id: number) => {
           </div>
         )}
 
-        {/* Video Modal */}
-        <VideoModal
-          isOpen={isVideoModalOpen}
-          onClose={() => setIsVideoModalOpen(false)}
-          videoUrl={selectedVideo?.url || ''}
-          title={selectedVideo?.title || ''}
-          detail={selectedVideo?.detail || {} as CourseDetail}
-        />
+        {selectedVideo && (
+          <VideoModal
+            isOpen={isVideoModalOpen}
+            onClose={() => setIsVideoModalOpen(false)}
+            videoUrl={selectedVideo.url}
+            title={selectedVideo.title}
+            detail={selectedVideo.detail}
+          />
+        )}
 
-        {/* PDF Modal */}
         <PDFModal
           isOpen={isPDFModalOpen}
           onClose={() => setIsPDFModalOpen(false)}
@@ -1105,21 +1171,10 @@ const handleDelete = async (id: number) => {
         />
       </div>
 
-      {/* إضافة أنيميشن CSS مخصصة */}
       <style jsx global>{`
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
-        }
-        @keyframes slideUp {
-          from { 
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateY(0);
-          }
         }
         @keyframes scaleIn {
           from { 
@@ -1134,9 +1189,6 @@ const handleDelete = async (id: number) => {
         .animate-fadeIn {
           animation: fadeIn 0.3s ease-out;
         }
-        .animate-slideUp {
-          animation: slideUp 0.4s ease-out;
-        }
         .animate-scaleIn {
           animation: scaleIn 0.3s ease-out;
         }
@@ -1145,6 +1197,13 @@ const handleDelete = async (id: number) => {
           -webkit-line-clamp: 3;
           -webkit-box-orient: vertical;
           overflow: hidden;
+        }
+        .animate-spin {
+          animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
       `}</style>
     </Layout>

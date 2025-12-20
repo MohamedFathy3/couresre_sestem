@@ -342,6 +342,7 @@ const CourseModal = ({
               >
                 <option value="one">الفصل الدراسي الأول</option>
                 <option value="two">الفصل الدراسي الثاني</option>
+                <option value="three">الفصل الدراسي الثالث</option>
               </select>
               {errors.semester && (
                 <p className="text-red-500 text-sm mt-1">{errors.semester.join(', ')}</p>
@@ -744,33 +745,48 @@ export default function CoursesPage() {
     load();
   }, []);
 
-  const fetchCourses = async () => {
-    try {
-      const res = await fetch(`${API_URL}/course/index`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          filters: { "teacher_id": user?.id || '' },
-          orderBy: "id",
-          orderByDirection: "asc",
-          perPage: 100,
-          paginate: true,
-          delete: false
-        })
-      })
-      const data = await res.json()
-      if (data.status === 200) {
-        setCourses(data.data || [])
-      }
-    } catch (err) {
-      toast.error('حدث خطأ في تحميل الكورسات')
-    } finally {
-      setLoading(false)
-    }
+const fetchCourses = async () => {
+  if (!user?.id) {
+    console.log('⚠️ No user ID, skipping fetch courses');
+    return;
   }
-
+  
+  try {
+    setLoading(true);
+    const res = await fetch(`${API_URL}/course/index`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        filters: { "teacher_id": user.id.toString() }, // تأكد إنه string
+        orderBy: "id",
+        orderByDirection: "asc",
+        perPage: 100,
+        paginate: true,
+        delete: false
+      })
+    })
+    
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    console.log('📊 Fetched courses for teacher ID:', user.id, data);
+    
+    if (data.status === 200) {
+      setCourses(data.data || []);
+    } else {
+      toast.error(data.message || 'حدث خطأ في تحميل الدرس');
+    }
+  } catch (err) {
+    console.error('❌ Error fetching courses:', err);
+    toast.error('حدث خطأ في تحميل الدرس');
+  } finally {
+    setLoading(false);
+  }
+}
   const updateCourse = async (courseId: number, formData: UpdateCoursePayload) => {
     try {
       const payload = new FormData()
@@ -921,8 +937,8 @@ export default function CoursesPage() {
         <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
           <div className="flex flex-wrap justify-between items-center gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 mb-2">إدارة الكورسات</h1>
-              <p className="text-gray-600">إدارة وعرض جميع الكورسات الخاصة بك</p>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2">إدارة الدرس</h1>
+              <p className="text-gray-600">إدارة وعرض جميع الدرس الخاصة بك</p>
             </div>
             
             <div className="flex gap-4 flex-wrap">
@@ -1134,12 +1150,12 @@ export default function CoursesPage() {
               <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <FiBook size={40} className="text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">لا توجد كورسات</h3>
-              <p className="text-gray-600 mb-6">لم تقم بإنشاء أي كورسات بعد أو لا توجد كورسات تطابق معايير البحث</p>
-              <Link href="/teacher/courses/create">
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">لا توجد درس</h3>
+              <p className="text-gray-600 mb-6">لم تقم بإنشاء أي درس بعد أو لا توجد درس تطابق معايير البحث</p>
+              <Link href="/teacher/create_course">
                 <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2 mx-auto">
                   <FiPlus />
-                  إنشاء كورس جديد
+                  إنشاء درس جديد
                 </button>
               </Link>
             </div>

@@ -257,14 +257,14 @@ export default function AddCoursePage() {
       const data = await res.json()
       
       if (data.result === "Success" || data.status === 200 || data.Success) {
-        toast.success(data.message || 'تم إضافة الكورس بنجاح!')
+        toast.success(data.message || 'تم إضافة دوره بنجاح!')
         router.push('/teacher/courses')
       } else {
-        toast.error(data.message || 'فشل في إضافة الكورس')
+        toast.error(data.message || 'فشل في إضافة دوره')
       }
     } catch (err) {
       console.error('Error adding course:', err)
-      toast.error('حدث خطأ أثناء إضافة الكورس')
+      toast.error('حدث خطأ أثناء إضافة دوره')
     } finally {
       setIsLoading(false)
     }
@@ -284,8 +284,8 @@ export default function AddCoursePage() {
           {/* Header */}
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">إضافة كورس جديد</h1>
-              <p className="text-gray-600 mt-2">أضف كورس جديد لطلابك</p>
+              <h1 className="text-3xl font-bold text-gray-800">إضافة دوره جديد</h1>
+              <p className="text-gray-600 mt-2">أضف دوره جديد لطلابك</p>
             </div>
             <button
               onClick={() => router.back()}
@@ -303,7 +303,7 @@ export default function AddCoursePage() {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">عنوان الكورس *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">عنوان دوره *</label>
                   <input
                     type="text"
                     name="title"
@@ -311,7 +311,7 @@ export default function AddCoursePage() {
                     onChange={handleInputChange}
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="أدخل عنوان الكورس"
+                    placeholder="أدخل عنوان دوره"
                   />
                 </div>
 
@@ -319,7 +319,7 @@ export default function AddCoursePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">وصف الكورس *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">وصف دوره *</label>
                 <textarea
                   name="description"
                   value={formData.description}
@@ -402,9 +402,9 @@ export default function AddCoursePage() {
               </div>
             </div>
 
-            {/* نوع الكورس وعدد الطلاب */}
+            {/* نوع دوره وعدد الطلاب */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">إعدادات الكورس</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">إعدادات دوره</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -418,7 +418,7 @@ export default function AddCoursePage() {
                   >
                     <option value="one"> فصل دراسي اول </option>
                     <option value="two">فصل دراسي ثاني</option>
-                    <option value="three">فصل دراسي الثالث</option>
+                    <option value="three">فصل دراسي ثالث</option>
                   </select>
                 </div>
 
@@ -505,11 +505,11 @@ Responsive Design
   <p className="text-xs text-gray-500 mt-2">اكتب كل نقطة في سطر منفصل</p>
 </div>
 
-            {/* صورة الكورس */}
+            {/* صورة دوره */}
               <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">ملف الكورس</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">ملف دوره</h2>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">ملف الكورس *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">ملف دوره *</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200 bg-gray-50">
                   <input
                     type="file"
@@ -548,7 +548,7 @@ Responsive Design
                     ) : (
                       <div className="flex flex-col items-center">
                         <FiUpload className="text-4xl text-gray-400 mb-4" />
-                        <p className="text-gray-600 text-lg mb-2">انقر لرفع ملف الكورس</p>
+                        <p className="text-gray-600 text-lg mb-2">انقر لرفع ملف دوره</p>
                         <p className="text-sm text-gray-500 mb-1">PDF, ZIP, DOC, PPT, MP4, MP3</p>
                         <p className="text-xs text-gray-400">الحد الأقصى 100MB</p>
                       </div>
@@ -593,11 +593,11 @@ Responsive Design
               </div>
             </div>
 
-            {/* صورة الكورس */}
+            {/* صورة دوره */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">صورة الكورس</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">صورة دوره</h2>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">صورة الكورس *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">صورة دوره *</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200">
                   <input
                     type="file"
@@ -621,7 +621,7 @@ Responsive Design
                     ) : (
                       <div className="flex flex-col items-center">
                         <FiUpload className="text-4xl text-gray-400 mb-4" />
-                        <p className="text-gray-600 text-lg mb-2">انقر لرفع صورة الكورس</p>
+                        <p className="text-gray-600 text-lg mb-2">انقر لرفع صورة دوره</p>
                         <p className="text-sm text-gray-500">PNG, JPG, JPEG - الحد الأقصى 10MB</p>
                       </div>
                     )}
@@ -642,12 +642,12 @@ Responsive Design
                 {isLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white ml-3"></div>
-                    جاري إضافة الكورس...
+                    جاري إضافة دوره...
                   </>
                 ) : (
                   <>
                     <FiPlus className="ml-3" />
-                    إضافة الكورس
+                    إضافة دوره
                   </>
                 )}
               </button>

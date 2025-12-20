@@ -1,7 +1,7 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Search, Bell, User, LogOut, Settings } from 'lucide-react'
+import { Search, Bell, User, LogOut, Settings, Eye, ExternalLink } from 'lucide-react'
 import { ThemeToggle } from './ThemeToggle'
 import { useTeacherAuth } from '@/contexts/teacherAuthContext'
 
@@ -35,8 +35,12 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
     router.push('/teacher/login')
   }
 
+  // دالة لفتح الموقع في نافذة جديدة
+  const handleViewWebsite = () => {
+    window.open('https://teachersmarkettest.dentin.cloud/', '_blank', 'noopener,noreferrer')
+  }
+
   // استخدام الصورة الحقيقية من بيانات المستخدم إذا كانت موجودة
-  // أو أيقونة افتراضية إذا لم تكن الصورة متاحة
   const getAvatarContent = () => {
     if (user?.image) {
       return (
@@ -48,7 +52,6 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
       )
     }
     
-    // إذا لم توجد صورة، عرض أيقونة المستخدم
     return (
       <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center border border-gray-300">
         <User className="h-4 w-4 text-blue-600" />
@@ -82,6 +85,16 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
 
         {/* Right section */}
         <div className="flex items-center gap-4">
+          {/* زر شاهد الويب سايت - NEW */}
+          <button
+            onClick={handleViewWebsite}
+            className="hidden md:flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
+          >
+            <Eye className="h-4 w-4" />
+            <span className="text-sm font-medium">شاهد الويب سايت</span>
+            <ExternalLink className="h-3 w-3" />
+          </button>
+
           {/* Notifications */}
           <div className="relative" ref={notificationsRef}>
             <button
@@ -150,7 +163,15 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
                 </div>
                 
                 <ul className="py-2">
-                 
+                  {/* زر شاهد الويب سايت في القائمة المنسدلة للجوال */}
+                  <li
+                    className="md:hidden px-4 py-2 hover:bg-gray-50 cursor-pointer flex items-center gap-3 text-green-600"
+                    onClick={handleViewWebsite}
+                  >
+                    <Eye className="h-4 w-4" />
+                    <span className="text-sm">شاهد الويب سايت</span>
+                  </li>
+                  
                   <li
                     className="px-4 py-2 hover:bg-gray-50 cursor-pointer flex items-center gap-3 text-red-600 border-t border-gray-100"
                     onClick={handleLogout}

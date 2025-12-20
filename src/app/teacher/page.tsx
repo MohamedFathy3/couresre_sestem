@@ -135,7 +135,7 @@ export default function DashboardPage() {
 
           // بيانات التوزيع الجغرافي
           setCategoryData([
-            { name: data.message.teacher.country.name, value: data.message.teacher.students_count }
+            { name: data.message.teacher.country?.name, value: data.message.teacher.students_count }
           ]);
         }
       } catch (error) {
@@ -201,7 +201,7 @@ export default function DashboardPage() {
                 <h2 className="text-xl font-semibold text-gray-800">{teacher.name}</h2>
                 <p className="text-gray-600">{teacher.email}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-sm text-gray-500">{teacher.country.name}</span>
+                  <span className="text-sm text-gray-500">{teacher.country?.name}</span>
                   <span className="text-blue-600 font-medium">• {teacher.commission} عمولة</span>
                 </div>
               </div>
@@ -236,7 +236,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي الكورسات</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي دروس</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.courses_count}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
@@ -299,7 +299,7 @@ export default function DashboardPage() {
           {/* رسم بياني عمودي */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-gray-800">أداء الكورسات</h2>
+              <h2 className="text-lg font-semibold text-gray-800">أداء الدروس</h2>
               <div className="flex gap-2">
                 <div className="flex items-center gap-1">
                   <div className="w-3 h-3 bg-blue-500 rounded"></div>

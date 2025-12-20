@@ -38,25 +38,7 @@ export default function Sidebar({
     { name: 'Profile', icon: UserIcon, href: '/teacher/Profile' },
   ]
 
-  useEffect(() => {
-    const fetchMessages = async () => {
-      try {
-        const response = await fetch(API_URL)
-        const data = await response.json()
 
-        if (data.result === 'Success') {
-          const unreadMessages = data.messages.filter(
-            (message: { is_read: number }) => message.is_read === 0
-          )
-          setUnreadMessagesCount(unreadMessages.length)
-        }
-      } catch (error) {
-        console.error('Error fetching messages:', error)
-      }
-    }
-
-    fetchMessages()
-  }, [])
 
   const handleItemClick = (itemName: string) => {
     setActiveItem(itemName)
