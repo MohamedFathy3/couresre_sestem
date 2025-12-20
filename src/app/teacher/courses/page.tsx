@@ -25,8 +25,8 @@ interface Course {
   what_you_will_learn: string
   semester: string
   currency: string
-  curricula:{
-    name:string
+  curricula: {
+    name: string
   }
   curriculum: {
     id: number
@@ -205,9 +205,8 @@ const CourseModal = ({
     try {
       await onUpdate(course.id, formData)
       onClose()
-    } 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    catch (err: any) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
       if (err?.errors) {
         setErrors(err.errors)
         toast.error('هناك بعض الأخطاء في البيانات')
@@ -217,7 +216,6 @@ const CourseModal = ({
     }
   }
 
-  // دالة للحصول على الأيقونة المناسبة لنوع الملف
   const getFileIcon = (fileName: string) => {
     const extension = fileName.split('.').pop()?.toLowerCase()
     
@@ -462,7 +460,6 @@ const CourseModal = ({
               )}
             </div>
 
-            {/* صورة الكورس */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-2 text-gray-700">صورة الكورس</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
@@ -525,7 +522,6 @@ const CourseModal = ({
               )}
             </div>
 
-            {/* ملف الكورس */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-2 text-gray-700">ملف الكورس</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
@@ -655,7 +651,6 @@ export default function CoursesPage() {
 
   const API_URL = '/api'
 
-  // دالة للحصول على الأيقونة المناسبة لنوع الملف
   const getFileIcon = (fileName: string) => {
     const extension = fileName.split('.').pop()?.toLowerCase()
     
@@ -679,6 +674,7 @@ export default function CoursesPage() {
         return <FiFile size={20} className="text-gray-500" />
     }
   }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fetchData = async (endpoint: string, body: any = {}) => {
     try {
@@ -709,20 +705,21 @@ export default function CoursesPage() {
       return [];
     }
   };
-const semesterConfig: Record<string, { label: string; className: string }> = {
-  one: {
-    label: 'الفصل الأول',
-    className: 'bg-purple-100 text-purple-800',
-  },
-  two: {
-    label: 'الفصل الثاني',
-    className: 'bg-pink-100 text-pink-800',
-  },
-  three: {
-    label: 'الفصل الثالث',
-    className: 'bg-blue-100 text-blue-800',
-  },
-};
+
+  const semesterConfig: Record<string, { label: string; className: string }> = {
+    one: {
+      label: 'الفصل الأول',
+      className: 'bg-purple-100 text-purple-800',
+    },
+    two: {
+      label: 'الفصل الثاني',
+      className: 'bg-pink-100 text-pink-800',
+    },
+    three: {
+      label: 'الفصل الثالث',
+      className: 'bg-blue-100 text-blue-800',
+    },
+  };
 
   const fetchAllData = async () => {
     setLoading(true);
@@ -748,59 +745,87 @@ const semesterConfig: Record<string, { label: string; className: string }> = {
     }
   };
 
-  useEffect(() => {
-    const load = async () => {
-      const { stages, countries, subjects, curriculums } = await fetchAllData();
-      setStages(stages);
-      setCountries(countries);
-      setSubjects(subjects);
-      setCurriculums(curriculums);
-    };
-    load();
-  }, []);
+  // دالة التحقق من التوثيق والحصول على teacher ID
+  const checkTeacherAuth = async (): Promise<number | null> => {
+    try {
+      const token = Cookies.get('teacher_token');
+      if (!token) {
+        console.log('❌ No token found');
+        return null;
+      }
 
-const fetchCourses = async () => {
-  if (!user?.id) {
-    console.log('⚠️ No user ID, skipping fetch courses');
-    return;
-  }
-  
-  try {
-    setLoading(true);
-    const res = await fetch(`${API_URL}/course/index`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        filters: { "teacher_id": user.id.toString() }, // تأكد إنه string
-        orderBy: "id",
-        orderByDirection: "asc",
-        perPage: 100,
-        paginate: true,
-        delete: false
-      })
-    })
-    
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
+      const res = await fetch(`${API_URL}/teachers/check-auth`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await res.json();
+      
+      if (data.status === 200 && data.message?.teacher?.id) {
+        console.log('✅ Teacher authenticated, ID:', data.message.teacher.id);
+        return data.message.teacher.id;
+      } else {
+        console.log('❌ Authentication failed:', data.message);
+        return null;
+      }
+    } catch (err) {
+      console.error('❌ Error checking auth:', err);
+      return null;
     }
-    
-    const data = await res.json();
-    console.log('📊 Fetched courses for teacher ID:', user.id, data);
-    
-    if (data.status === 200) {
-      setCourses(data.data || []);
-    } else {
-      toast.error(data.message || 'حدث خطأ في تحميل الدرس');
+  };
+
+  const fetchCourses = async () => {
+    try {
+      setLoading(true);
+      
+      // أولاً: التحقق من التوثيق والحصول على teacher ID
+      const teacherId = await checkTeacherAuth();
+      
+      if (!teacherId) {
+        toast.error('يرجى تسجيل الدخول أولاً');
+        return;
+      }
+
+      console.log('🔍 Fetching courses for teacher ID:', teacherId);
+      
+      const res = await fetch(`${API_URL}/course/index`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          filters: { "teacher_id": teacherId.toString() },
+          orderBy: "id",
+          orderByDirection: "asc",
+          perPage: 100,
+          paginate: true,
+          delete: false
+        })
+      });
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
+      const data = await res.json();
+      console.log('📊 Fetched courses data:', data);
+      
+      if (data.status === 200) {
+        setCourses(data.data || []);
+      } else {
+        toast.error(data.message || 'حدث خطأ في تحميل الكورسات');
+      }
+    } catch (err) {
+      console.error('❌ Error fetching courses:', err);
+      toast.error('حدث خطأ في تحميل الكورسات');
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    console.error('❌ Error fetching courses:', err);
-    toast.error('حدث خطأ في تحميل الدرس');
-  } finally {
-    setLoading(false);
   }
-}
+
   const updateCourse = async (courseId: number, formData: UpdateCoursePayload) => {
     try {
       const payload = new FormData()
@@ -854,8 +879,20 @@ const fetchCourses = async () => {
   }
 
   useEffect(() => {
-    fetchCourses()
-  }, [])
+    const loadAllData = async () => {
+      // جلب البيانات الأساسية
+      const { stages, countries, subjects, curriculums } = await fetchAllData();
+      setStages(stages);
+      setCountries(countries);
+      setSubjects(subjects);
+      setCurriculums(curriculums);
+      
+      // جلب الكورسات بعد التأكد من التوثيق
+      await fetchCourses();
+    };
+    
+    loadAllData();
+  }, []);
 
   const filteredCourses = courses.filter(course => {
     const matchesSearch = 
@@ -947,12 +984,11 @@ const fetchCourses = async () => {
       <div className="p-6 bg-gray-50 min-h-screen">
         <ToastContainer />
         
-        {/* Header Section */}
         <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
           <div className="flex flex-wrap justify-between items-center gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 mb-2">إدارة الدرس</h1>
-              <p className="text-gray-600">إدارة وعرض جميع الدرس الخاصة بك</p>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2">إدارة الكورسات</h1>
+              <p className="text-gray-600">إدارة وعرض جميع الكورسات الخاصة بك</p>
             </div>
             
             <div className="flex gap-4 flex-wrap">
@@ -1012,7 +1048,6 @@ const fetchCourses = async () => {
           </div>
         </div>
 
-        {/* Filters Section */}
         {showFilters && (
           <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
             <div className="flex justify-between items-center mb-6">
@@ -1157,19 +1192,18 @@ const fetchCourses = async () => {
           </div>
         )}
 
-        {/* Courses Content */}
         {filteredCourses.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-gray-200">
             <div className="max-w-md mx-auto">
               <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <FiBook size={40} className="text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">لا توجد درس</h3>
-              <p className="text-gray-600 mb-6">لم تقم بإنشاء أي درس بعد أو لا توجد درس تطابق معايير البحث</p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">لا توجد كورسات</h3>
+              <p className="text-gray-600 mb-6">لم تقم بإنشاء أي كورسات بعد أو لا توجد كورسات تطابق معايير البحث</p>
               <Link href="/teacher/create_course">
                 <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2 mx-auto">
                   <FiPlus />
-                  إنشاء درس جديد
+                  إنشاء كورس جديد
                 </button>
               </Link>
             </div>
@@ -1192,14 +1226,13 @@ const fetchCourses = async () => {
                     }`}>
                       {course.type === 'online' ? 'اونلاين' : 'مسجل'}
                     </span>
-                  <span
-  className={`px-3 py-1 rounded-full text-xs font-medium ${
-    semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
-  }`}
->
-  {semesterConfig[course.semester]?.label ?? 'غير محدد'}
-</span>
-✔️ كده:
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+                    </span>
                   </div>
                 </div>
                 
@@ -1223,7 +1256,6 @@ const fetchCourses = async () => {
                       )}
                     </div>
 
-                    {/* ملف الكورس */}
                     {course.file_path && (
                       <div className="flex items-center justify-between bg-blue-50 border border-blue-100 rounded-lg p-2">
                         <div className="flex items-center gap-2">
@@ -1244,7 +1276,6 @@ const fetchCourses = async () => {
                       </div>
                     )}
 
-                    {/* المنهج الدراسي */}
                     {course.curriculum && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <span className="font-medium">المنهج:</span>
@@ -1332,15 +1363,13 @@ const fetchCourses = async () => {
                           <div>
                             <p className="font-medium text-gray-800 text-sm">{course.title}</p>
                             <div className="flex items-center gap-2 mt-1">
-                            
-                           <span
-  className={`px-2 py-1 rounded-full text-xs ${
-    semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
-  }`}
->
-  {semesterConfig[course.semester]?.label ?? 'غير محدد'}
-</span>
-
+                              <span
+                                className={`px-2 py-1 rounded-full text-xs ${
+                                  semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
+                                }`}
+                              >
+                                {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -1362,15 +1391,10 @@ const fetchCourses = async () => {
                         <span className="text-gray-700 text-sm">{course.subject?.name}</span>
                       </td>
                       <td className="p-4">
-                        
-                          <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
-                            {course.curricula?.name}
-                          </span>
-                        
-                          
-                       
+                        <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                          {course.curricula?.name}
+                        </span>
                       </td>
-                    
                       <td className="p-4">
                         <div className="flex flex-col items-end">
                           <div className="flex items-center gap-1 text-yellow-600 font-semibold">
