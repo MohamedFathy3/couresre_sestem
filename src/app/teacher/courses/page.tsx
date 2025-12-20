@@ -709,6 +709,20 @@ export default function CoursesPage() {
       return [];
     }
   };
+const semesterConfig: Record<string, { label: string; className: string }> = {
+  one: {
+    label: 'الفصل الأول',
+    className: 'bg-purple-100 text-purple-800',
+  },
+  two: {
+    label: 'الفصل الثاني',
+    className: 'bg-pink-100 text-pink-800',
+  },
+  three: {
+    label: 'الفصل الثالث',
+    className: 'bg-blue-100 text-blue-800',
+  },
+};
 
   const fetchAllData = async () => {
     setLoading(true);
@@ -1178,13 +1192,14 @@ const fetchCourses = async () => {
                     }`}>
                       {course.type === 'online' ? 'اونلاين' : 'مسجل'}
                     </span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      course.semester === 'one' 
-                        ? 'bg-purple-100 text-purple-800' 
-                        : 'bg-pink-100 text-pink-800'
-                    }`}>
-                      {course.semester === 'one' ? 'الفصل الأول' : 'الفصل الثاني'}
-                    </span>
+                  <span
+  className={`px-3 py-1 rounded-full text-xs font-medium ${
+    semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
+  }`}
+>
+  {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+</span>
+✔️ كده:
                   </div>
                 </div>
                 
@@ -1318,13 +1333,14 @@ const fetchCourses = async () => {
                             <p className="font-medium text-gray-800 text-sm">{course.title}</p>
                             <div className="flex items-center gap-2 mt-1">
                             
-                              <span className={`px-2 py-1 rounded-full text-xs ${
-                                course.semester === 'one' 
-                                  ? 'bg-purple-100 text-purple-800' 
-                                  : 'bg-pink-100 text-pink-800'
-                              }`}>
-                                {course.semester === 'one' ? 'الفصل الأول' : 'الفصل الثاني'}
-                              </span>
+                           <span
+  className={`px-2 py-1 rounded-full text-xs ${
+    semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
+  }`}
+>
+  {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+</span>
+
                             </div>
                           </div>
                         </div>
