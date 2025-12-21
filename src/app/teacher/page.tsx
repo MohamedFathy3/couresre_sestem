@@ -236,7 +236,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">Total Courses</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">Total lessons</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.courses_count}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
@@ -413,9 +413,9 @@ export default function DashboardPage() {
             <table className="min-w-full divide-y divide-gray-200">
               <thead>
                 <tr className="bg-gray-50">
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Course Name</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">lesson Name</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Number of Students</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Course Income</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">lesson Income</th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">My Share</th>
                 </tr>
               </thead>
