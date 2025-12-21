@@ -131,9 +131,9 @@ const VideoModal = ({
             <div>
               <h3 className="text-xl font-bold text-gray-800">{title}</h3>
               <p className="text-gray-600 text-sm mt-1">
-                {isZoomLink ? 'رابط Zoom' : 
-                 videoType === 'youtube' ? 'فيديو YouTube' : 
-                 videoType === 'vimeo' ? 'فيديو Vimeo' : 'فيديو مباشر'}
+                {isZoomLink ? 'Zoom Link' : 
+                 videoType === 'youtube' ? 'YouTube Video' : 
+                 videoType === 'vimeo' ? 'Vimeo Video' : 'Direct Video'}
               </p>
             </div>
           </div>
@@ -150,8 +150,8 @@ const VideoModal = ({
           {isZoomLink ? (
             <div className="aspect-video bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg flex flex-col items-center justify-center p-8 border border-blue-200">
               <div className="text-6xl mb-4 text-blue-600">🔗</div>
-              <h4 className="text-2xl font-bold text-gray-800 mb-2">رابط Zoom</h4>
-              <p className="text-gray-600 mb-6 text-center">سيتم فتح رابط Zoom في نافذة جديدة</p>
+              <h4 className="text-2xl font-bold text-gray-800 mb-2">Zoom Link</h4>
+              <p className="text-gray-600 mb-6 text-center">Zoom link will be opened in a new window</p>
               <div className="flex gap-4">
                 <button
                   onClick={() => {
@@ -161,13 +161,13 @@ const VideoModal = ({
                   className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2"
                 >
                   <FiExternalLink />
-                  فتح رابط Zoom
+                  Zoom Link
                 </button>
                 <button
                   onClick={onClose}
                   className="bg-gradient-to-r from-gray-200 to-gray-300 hover:from-gray-300 hover:to-gray-400 text-gray-700 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg"
                 >
-                  إلغاء
+                  Cancel
                 </button>
               </div>
             </div>
@@ -203,7 +203,7 @@ const VideoModal = ({
               >
                 <source src={videoUrl} type="video/mp4" />
                 <source src={videoUrl} type="video/webm" />
-                المتصفح لا يدعم تشغيل الفيديو
+              website does not support the video tag.
               </video>
             </div>
           )}
@@ -211,18 +211,18 @@ const VideoModal = ({
 
         {/* تفاصيل المحتوى */}
         <div className="p-6 bg-white border-t border-gray-200">
-          <h4 className="text-lg font-semibold text-gray-800 mb-3">تفاصيل المحتوى</h4>
+          <h4 className="text-lg font-semibold text-gray-800 mb-3">Content Details</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div className="flex items-center gap-2 text-gray-600">
-              <span className="font-medium text-gray-700">النوع:</span>
+              <span className="font-medium text-gray-700">type:</span>
               <span className="bg-blue-100 px-2 py-1 rounded-md text-blue-700 border border-blue-200">
-                {detail.content_type === 'video' ? 'فيديو' : 'Zoom'}
+                {detail.content_type === 'video' ? 'Video' : 'Zoom'}
               </span>
             </div>
             
             {detail.session_date && (
               <div className="flex items-center gap-2 text-gray-600">
-                <span className="font-medium text-gray-700">التاريخ:</span>
+                <span className="font-medium text-gray-700">Data:</span>
                 <span className="flex items-center gap-1 bg-purple-100 px-2 py-1 rounded-md text-purple-700 border border-purple-200">
                   <FiCalendar size={14} />
                   {detail.session_date}
@@ -232,7 +232,7 @@ const VideoModal = ({
             
             {detail.session_time && (
               <div className="flex items-center gap-2 text-gray-600">
-                <span className="font-medium text-gray-700">الوقت:</span>
+                <span className="font-medium text-gray-700">Time:</span>
                 <span className="flex items-center gap-1 bg-green-100 px-2 py-1 rounded-md text-green-700 border border-green-200">
                   <FiClock size={14} />
                   {formatTimeForAPI(detail.session_time)}
@@ -241,14 +241,14 @@ const VideoModal = ({
             )}
             
             <div className="flex items-center gap-2 text-gray-600">
-              <span className="font-medium text-gray-700">تم الإنشاء:</span>
+              <span className="font-medium text-gray-700">Created At:</span>
               <span>{new Date(detail.created_at).toLocaleDateString('ar-EG')}</span>
             </div>
           </div>
           
           {detail.description && (
             <div className="mt-4">
-              <span className="font-medium text-gray-700 block mb-1">الوصف:</span>
+              <span className="font-medium text-gray-700 block mb-1">Description:</span>
               <p className="text-gray-600 text-sm leading-relaxed">{detail.description}</p>
             </div>
           )}
@@ -283,7 +283,7 @@ const PDFModal = ({
             </div>
             <div>
               <h3 className="text-xl font-bold text-gray-800">{title}</h3>
-              <p className="text-gray-600 text-sm mt-1">مستند PDF</p>
+              <p className="text-gray-600 text-sm mt-1">PDF Document</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -293,7 +293,7 @@ const PDFModal = ({
               className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
             >
               <FiDownload />
-              تحميل
+              Download
             </a>
             <button 
               onClick={onClose}
@@ -354,7 +354,7 @@ export default function CourseDetailsPage() {
 
   const openVideoModal = (videoUrl: string | null | undefined, title: string, detail: CourseDetail) => {
     if (!videoUrl) {
-      toast.error('لا يوجد رابط للعرض')
+      toast.error('No link to display')
       return
     }
     
@@ -389,12 +389,12 @@ export default function CourseDetailsPage() {
       
       if (data.status === 200) {
         setCourseDetails(data.data || [])
-        toast.success(`تم تحميل ${data.data?.length || 0} تفصيل بنجاح`)
+        toast.success(` succes loadin data ${data.data?.length || 0}  `)
       } else {
-        toast.error('حدث خطأ في تحميل التفاصيل')
+        toast.error('    erreor loading data ')
       }
     } catch (err) {
-      toast.error('حدث خطأ في تحميل التفاصيل')
+      toast.error(' erreor loading  details')
     } finally {
       setLoading(false)
     }
@@ -456,7 +456,7 @@ export default function CourseDetailsPage() {
       const data = await res.json()
 
       if (data.message === "Course detail updated successfully") {
-        toast.success('تم التعديل بنجاح')
+        toast.success(' updated successfully ')
         setEditingId(null)
         setEditForm({})
         setSavingId(null)
@@ -471,7 +471,7 @@ export default function CourseDetailsPage() {
     } catch (err) {
       setSavingId(null)
       console.error('Error updating detail:', err)
-      toast.error('حدث خطأ أثناء التحديث')
+      toast.error('Error during update')
     }
   }
 
@@ -492,12 +492,12 @@ export default function CourseDetailsPage() {
     
     try {
       if (!newDetail.title.trim()) {
-        toast.error('العنوان مطلوب')
+        toast.error(' title required ')
         return
       }
       
       if (newDetail.file.length === 0) {
-        toast.error('الملف مطلوب')
+        toast.error(' file required ')
         return
       }
       
@@ -528,7 +528,7 @@ export default function CourseDetailsPage() {
       const data = await res.json()
 
       if (data.message === "Course detail added successfully") {
-        toast.success('تم الإضافة بنجاح')
+        toast.success('  added successfully ')
         
         setShowAddForm(false)
         setNewDetail({
@@ -552,7 +552,7 @@ export default function CourseDetailsPage() {
       }
     } catch (err) {
       console.error('Error adding detail:', err)
-      toast.error('حدث خطأ أثناء الإضافة')
+      toast.error('Error during adding')
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false
@@ -562,7 +562,7 @@ export default function CourseDetailsPage() {
   }
 
   const handleDelete = async (id: number) => {
-    if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟')) return
+    if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟ ')) return
 
     try {
       toast.info('جاري حذف التفصيل...', {
@@ -655,7 +655,7 @@ export default function CourseDetailsPage() {
               >
                 <source src={detail.content_link || ''} type="video/mp4" />
                 <source src={detail.content_link || ''} type="video/webm" />
-                المتصفح لا يدعم تشغيل الفيديو
+                Your browser does not support the video tag.
               </video>
             )}
           </div>
@@ -678,10 +678,10 @@ export default function CourseDetailsPage() {
                 </div>
                 <div>
                   <div className="text-gray-800 font-medium">
-                    {isPDF ? 'مستند PDF' : 'ملف مرفق'}
+                    {isPDF ? 'file PDF' : ' file'}
                   </div>
                   <div className={`text-sm ${isPDF ? 'text-red-600' : 'text-blue-600'}`}>
-                    درس
+             lessons
                   </div>
                 </div>
               </div>
@@ -693,7 +693,7 @@ export default function CourseDetailsPage() {
                       className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                     >
                       <FiEye />
-                      معاينة
+                      show
                     </button>
                     <a
                       href={detail.file_path}
@@ -701,7 +701,7 @@ export default function CourseDetailsPage() {
                       className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                     >
                       <FiDownload />
-                      تحميل
+                      downlaod
                     </a>
                   </>
                 ) : (
@@ -711,15 +711,15 @@ export default function CourseDetailsPage() {
                     className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                   >
                     <FiDownload />
-                    تحميل الملف
+                     dwonload file
                   </a>
                 )}
               </div>
             </div>
             
             <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-              <span>نوع الملف: {fileExtension.toUpperCase()}</span>
-              <span>حجم: --</span>
+              <span> type file: {fileExtension.toUpperCase()}</span>
+              <span>size: --</span>
             </div>
           </div>
         )}
@@ -732,8 +732,8 @@ export default function CourseDetailsPage() {
                   <FiLink className="text-white text-xl" />
                 </div>
                 <div>
-                  <div className="text-gray-800 font-medium">جلسة Zoom</div>
-                  <div className="text-purple-600 text-sm">انضم الآن</div>
+                  <div className="text-gray-800 font-medium"> Zoom</div>
+                  <div className="text-purple-600 text-sm">  </div>
                 </div>
               </div>
               <button
@@ -741,7 +741,7 @@ export default function CourseDetailsPage() {
                 className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
               >
                 <FiExternalLink />
-                انضم للجلسة
+                Open Link
               </button>
             </div>
           </div>
@@ -756,7 +756,7 @@ export default function CourseDetailsPage() {
         <div className="p-6 bg-gray-50 min-h-screen flex items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mb-4"></div>
-            <div className="text-gray-600 text-lg">جار التحميل...</div>
+            <div className="text-gray-600 text-lg"> LOADIN...</div>
           </div>
         </div>
       </Layout>
@@ -787,7 +787,7 @@ export default function CourseDetailsPage() {
             className="inline-flex items-center bg-white hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-2xl transition-all duration-300 transform hover:-translate-x-2 shadow-lg hover:shadow-xl border border-gray-200"
           >
             <FiArrowLeft className="ml-2" />
-            العودة إلى الدروس
+           return to lessons
           </Link>
 
           <button 
@@ -795,25 +795,25 @@ export default function CourseDetailsPage() {
             className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-2xl flex items-center shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 font-semibold border border-blue-500"
           >
             <FiPlus className="ml-2" />
-            إضافة تفصيل جديد
+           add detail
           </button>
         </div>
 
         <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold text-gray-800">
-              إدارة محتوى الدرس
+             SHOW DETAILS lessons
             </h1>
             <div className="text-gray-600 bg-gray-100 px-4 py-2 rounded-xl border border-gray-300">
-              {courseDetails.length} عنصر
+              {courseDetails.length} items
             </div>
           </div>
 
           {courseDetails.length === 0 ? (
             <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-2xl border border-gray-200">
               <div className="text-8xl mb-6 opacity-50">📚</div>
-              <p className="text-2xl mb-4">لا توجد تفاصيل متاحة</p>
-              <p className="text-lg text-gray-400">ابدأ بإضافة أول تفصيل للمحتوى</p>
+              <p className="text-2xl mb-4">  no data  </p>
+              <p className="text-lg text-gray-400"> add datalist </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -829,7 +829,7 @@ export default function CourseDetailsPage() {
                         value={editForm.title || ''}
                         onChange={(e) => setEditForm({...editForm, title: e.target.value})}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="العنوان"
+                        placeholder="address title"
                       />
                       
                       <textarea
@@ -837,7 +837,7 @@ export default function CourseDetailsPage() {
                         onChange={(e) => setEditForm({...editForm, description: e.target.value})}
                         rows={3}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="الوصف"
+                        placeholder="description (optional)"
                       />
                       
                       <input
@@ -845,12 +845,12 @@ export default function CourseDetailsPage() {
                         value={editForm.content_link || ''}
                         onChange={(e) => setEditForm({...editForm, content_link: e.target.value})}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="رابط المحتوى (اختياري)"
+                        placeholder="  content link (optional)"
                       />
                       
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                          تحديث الملف (اختياري)
+                          Upload New File
                         </label>
                         <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 hover:border-gray-400 transition-all">
                           <input
@@ -867,7 +867,7 @@ export default function CourseDetailsPage() {
                             accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
                           />
                           <p className="text-xs text-gray-500 mt-2">
-                            اتركه فارغاً للحفاظ على الملف الحالي
+                            Supported formats: PDF, DOC, PPT, XLS, ZIP, RAR
                           </p>
                         </div>
                         
@@ -875,7 +875,7 @@ export default function CourseDetailsPage() {
                           <div className="mt-2 bg-green-50 border border-green-200 rounded-lg p-3">
                             <div className="flex items-center gap-2">
                               <FiFileText className="text-green-600" />
-                              <span className="text-sm text-gray-700">الملف الحالي:</span>
+                              <span className="text-sm text-gray-700"> file:</span>
                               <a 
                                 href={detail.file_path} 
                                 target="_blank" 
@@ -898,12 +898,12 @@ export default function CourseDetailsPage() {
                           {savingId === detail.id ? (
                             <span className="flex items-center gap-2">
                               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                              جاري الحفظ...
+                              Saving...
                             </span>
                           ) : (
                             <span className="flex items-center gap-2">
                               <FiSave className="ml-2" />
-                              حفظ
+                              Save
                             </span>
                           )}
                         </button>
@@ -911,7 +911,7 @@ export default function CourseDetailsPage() {
                           onClick={handleCancelEdit}
                           className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-3 rounded-xl transition-all duration-300 shadow-lg border border-gray-300"
                         >
-                          إلغاء
+                          Cancel
                         </button>
                       </div>
                     </div>
@@ -926,7 +926,7 @@ export default function CourseDetailsPage() {
                           <button
                             onClick={() => handleDelete(detail.id)}
                             className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110 bg-red-50 p-2 rounded-xl border border-red-200"
-                            title="حذف"
+                            title="delete detail"
                           >
                             <FiTrash2 />
                           </button>
@@ -960,7 +960,7 @@ export default function CourseDetailsPage() {
                           className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl mt-3 border border-red-500"
                         >
                           <FiPlay />
-                          مشاهدة المحتوى
+                        show Video
                         </button>
                       )}
                       
@@ -970,7 +970,7 @@ export default function CourseDetailsPage() {
                           className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl mt-3 border border-green-500"
                         >
                           <FiExternalLink />
-                          فتح الرابط
+                          open link
                         </button>
                       )}
                     </>
@@ -985,7 +985,7 @@ export default function CourseDetailsPage() {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fadeIn">
             <div className="bg-white rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 animate-scaleIn">
               <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
-                <h2 className="text-2xl font-bold text-gray-800">إضافة تفصيل جديد</h2>
+                <h2 className="text-2xl font-bold text-gray-800"> Add New Detail </h2>
                 <button 
                   onClick={() => setShowAddForm(false)} 
                   className="text-gray-500 hover:text-gray-700 transition-all duration-300 transform hover:rotate-90 p-2 rounded-full hover:bg-gray-100"
@@ -998,51 +998,51 @@ export default function CourseDetailsPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
                     <span className="text-red-500 ml-1">*</span>
-                    العنوان
+                    title
                   </label>
                   <input
                     type="text"
                     value={newDetail.title}
                     onChange={(e) => setNewDetail({...newDetail, title: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="عنوان التفصيل (مطلوب)"
+                    placeholder="title (required)"
                     required
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    الوصف (اختياري)
+                    description (optional)
                   </label>
                   <textarea
                     value={newDetail.description}
                     onChange={(e) => setNewDetail({...newDetail, description: e.target.value})}
                     rows={3}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="وصف التفصيل (اختياري)"
+                    placeholder="description (optional)"
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    رابط المحتوى (اختياري)
+                    content link (optional)
                   </label>
                   <input
                     type="url"
                     value={newDetail.content_link}
                     onChange={(e) => setNewDetail({...newDetail, content_link: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="https://example.com (اختياري)"
+                    placeholder="https://example.com (optional)"
                   />
                   <p className="text-xs text-gray-500 mt-1">
-                    يمكنك إضافة رابط فيديو من YouTube أو Vimeo أو أي منصة (اختياري)
+                    You can add a video link from YouTube or Vimeo or any platform (optional)
                   </p>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
                     <span className="text-red-500 ml-1">*</span>
-                    رفع ملف
+                    Upload File
                   </label>
                   <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${
                     newDetail.file.length > 0 
@@ -1053,9 +1053,9 @@ export default function CourseDetailsPage() {
                       <div className="mx-auto w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-3">
                         <FiFileText className="text-blue-600 text-xl" />
                       </div>
-                      <p className="text-gray-700 font-medium mb-1">اسحب وأفلت الملف هنا</p>
-                      <p className="text-gray-500 text-sm">أو انقر للاختيار من جهازك</p>
-                      <p className="text-xs text-gray-400 mt-2">يدعم: PDF, DOC, DOCX, PPT, XLS, ZIP</p>
+                      <p className="text-gray-700 font-medium mb-1">Drag and drop your file here</p>
+                      <p className="text-gray-500 text-sm">Or click to select from your device</p>
+                      <p className="text-xs text-gray-400 mt-2">Supports: PDF, DOC, DOCX, PPT, XLS, ZIP</p>
                     </div>
                     
                     <input
@@ -1068,7 +1068,7 @@ export default function CourseDetailsPage() {
                     
                     {newDetail.file.length > 0 && (
                       <div className="mt-6">
-                        <p className="text-sm text-gray-600 mb-3 font-medium">الملف المختار:</p>
+                        <p className="text-sm text-gray-600 mb-3 font-medium">Selected File:</p>
                         {newDetail.file.map((file, index) => (
                           <div key={index} className="flex justify-between items-center bg-white p-4 rounded-lg border border-gray-300 mb-2 shadow-sm">
                             <div className="flex items-center gap-3">
@@ -1102,10 +1102,10 @@ export default function CourseDetailsPage() {
                         
                         <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
                           <span className="text-sm text-gray-600">
-                            {newDetail.file.length} ملف
+                            {newDetail.file.length} File
                           </span>
                           <span className="text-sm text-green-600 font-medium">
-                            ✓ تم اختيار الملف
+                            ✓ File selected
                           </span>
                         </div>
                       </div>
@@ -1114,7 +1114,7 @@ export default function CourseDetailsPage() {
                   
                   {newDetail.file.length === 0 && (
                     <p className="text-xs text-red-500 mt-2">
-                      ⚠️ يجب اختيار ملف واحد على الأقل
+                      ⚠️ Please upload at least one file.
                     </p>
                   )}
                 </div>
@@ -1127,18 +1127,18 @@ export default function CourseDetailsPage() {
                     id="submit-btn"
                   >
                     <FiPlus className="ml-2" />
-                    إضافة التفصيل
+                    Add Detail
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      if (newDetail.file.length === 0 || window.confirm('هل أنت متأكد من الإلغاء؟ سيتم فقدان البيانات.')) {
+                      if (newDetail.file.length === 0 || window.confirm('Are you sure you want to cancel? All entered data will be lost.')) {
                         setShowAddForm(false)
                       }
                     }}
                     className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg border border-gray-300"
                   >
-                    إلغاء
+                    cancel
                   </button>
                 </div>
               </form>

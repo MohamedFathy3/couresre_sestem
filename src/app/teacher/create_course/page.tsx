@@ -56,7 +56,7 @@ export default function AddCoursePage() {
   const router = useRouter()
   const API_URL = '/api'
 
-  // دالة للحصول على الأيقونة المناسبة لنوع الملف
+  // Get appropriate icon for file type
   const getFileIcon = (fileName: string, large = false) => {
     const extension = fileName.split('.').pop()?.toLowerCase()
     const size = large ? 24 : 48
@@ -97,9 +97,9 @@ export default function AddCoursePage() {
     }
   }
 
-  // دالة للحصول على امتداد الملف
+  // Get file extension (display)
   const getFileExtension = (fileName: string) => {
-    return fileName.split('.').pop()?.toUpperCase() || 'غير معروف'
+    return fileName.split('.').pop()?.toUpperCase() || 'Unknown'
   }
 
   const getToken = () => {
@@ -114,7 +114,7 @@ export default function AddCoursePage() {
       try {
         const token = getToken()
         if (!token) {
-          toast.error('يجب تسجيل الدخول أولاً')
+          toast.error('You must log in first')
           router.push('/teacher/login')
           return
         }
@@ -125,7 +125,7 @@ export default function AddCoursePage() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ filters: {}, perPage: 100, paginate: true })
+          body: JSON.stringify({ filters: {active: true}, perPage: 300, paginate: true })
         })
         const countriesData = await countriesRes.json()
         if (countriesData.status === 200) setCountries(countriesData.data)
@@ -164,7 +164,7 @@ export default function AddCoursePage() {
         if (subjectsData.status === 200) setSubjects(subjectsData.data)
 
       } catch (error) {
-        toast.error('حدث خطأ في تحميل البيانات')
+        toast.error('An error occurred while loading data')
       }
     }
 
@@ -201,18 +201,18 @@ export default function AddCoursePage() {
     const file = e.target.files[0]
     console.log(`📄 [handleFileChange] File selected: ${file.name}, size: ${file.size} bytes, type: ${file.type}`)
     
-    // التحقق من حجم الملف (100MB كحد أقصى)
+    // check file size (max 100MB)
     const maxSize = 100 * 1024 * 1024 // 100MB
     if (file.size > maxSize) {
-      toast.error('حجم الملف كبير جداً! الحد الأقصى 100MB')
-      e.target.value = '' // إعادة تعيين input
+      toast.error('File too large! Maximum 100MB')
+      e.target.value = '' // reset input
       return
     }
     
     setSelectedFile(file)
     setFormData(prev => ({ ...prev, file }))
     
-    // إذا كان الملف صورة، عرض معاينة
+    // if image, show preview
     if (file.type.startsWith('image/')) {
       const reader = new FileReader()
       reader.onloadend = () => {
@@ -229,7 +229,7 @@ export default function AddCoursePage() {
     try {
       const token = getToken()
       if (!token) {
-        toast.error('يجب تسجيل الدخول أولاً')
+        toast.error('You must log in first')
         return
       }
 
@@ -257,14 +257,14 @@ export default function AddCoursePage() {
       const data = await res.json()
       
       if (data.result === "Success" || data.status === 200 || data.Success) {
-        toast.success(data.message || 'تم إضافة دوره بنجاح!')
+        toast.success(data.message || 'Lesson added successfully!')
         router.push('/teacher/courses')
       } else {
-        toast.error(data.message || 'فشل في إضافة دوره')
+        toast.error(data.message || 'Failed to add lesson')
       }
     } catch (err) {
-      console.error('Error adding course:', err)
-      toast.error('حدث خطأ أثناء إضافة دوره')
+      console.error('Error adding lesson:', err)
+      toast.error('An error occurred while adding lesson')
     } finally {
       setIsLoading(false)
     }
@@ -284,26 +284,26 @@ export default function AddCoursePage() {
           {/* Header */}
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">إضافة دوره جديد</h1>
-              <p className="text-gray-600 mt-2">أضف دوره جديد لطلابك</p>
+              <h1 className="text-3xl font-bold text-gray-800">Add New Lesson</h1>
+              <p className="text-gray-600 mt-2">Add a new lesson</p>
             </div>
             <button
               onClick={() => router.back()}
               className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl flex items-center transition-colors duration-200"
             >
               <FiX className="ml-2" />
-              إلغاء
+              Cancel
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8 space-y-8 shadow-sm border border-gray-100">
-            {/* معلومات أساسية */}
+            {/* Basic Info */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-blue-500 pr-3">المعلومات الأساسية</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-blue-500 pr-3">Basic Information</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">عنوان دوره *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Lesson Title *</label>
                   <input
                     type="text"
                     name="title"
@@ -311,7 +311,7 @@ export default function AddCoursePage() {
                     onChange={handleInputChange}
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    placeholder="أدخل عنوان دوره"
+                    placeholder="Enter lesson title"
                   />
                 </div>
 
@@ -319,7 +319,7 @@ export default function AddCoursePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">وصف دوره *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">Lesson Description *</label>
                 <textarea
                   name="description"
                   value={formData.description}
@@ -327,18 +327,18 @@ export default function AddCoursePage() {
                   required
                   rows={4}
                   className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  placeholder="أدخل وصفًا تفصيليًا للكورس"
+                  placeholder="Enter a detailed lesson description"
                 />
               </div>
             </div>
 
-            {/* المعلومات الأكاديمية */}
+            {/* Academic Info */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-green-500 pr-3">المعلومات الأكاديمية</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-green-500 pr-3">Academic Details</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">البلد *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Country *</label>
                   <select
                     name="country_id"
                     value={formData.country_id}
@@ -346,14 +346,14 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="">اختر البلد</option>
+                    <option value="">Select country</option>
                     {countries.map(country => (
                       <option key={country.id} value={country.id}>{country.name}</option>
                     ))}
                   </select>
                 </div>
  <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">المنهج *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Curriculum *</label>
                   <select
                     name="curricula_id"
                     value={formData.curricula_id}
@@ -361,7 +361,7 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="">اختر المنهج</option>
+                    <option value="">Select curriculum</option>
                     {curriculums.map(curriculum => (
                       <option key={curriculum.id} value={curriculum.id}>{curriculum.name}</option>
                     ))}
@@ -369,7 +369,7 @@ export default function AddCoursePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">المرحلة *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Stage *</label>
                   <select
                     name="stage_id"
                     value={formData.stage_id}
@@ -377,7 +377,7 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="">اختر المرحلة</option>
+                    <option value="">Select stage</option>
                     {stages.map(stage => (
                       <option key={stage.id} value={stage.id}>{stage.name}</option>
                     ))}
@@ -385,7 +385,7 @@ export default function AddCoursePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">المادة *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Subject *</label>
                   <select
                     name="subject_id"
                     value={formData.subject_id}
@@ -393,7 +393,7 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="">اختر المادة</option>
+                    <option value="">Select subject</option>
                     {subjects.map(subject => (
                       <option key={subject.id} value={subject.id}>{subject.name}</option>
                     ))}
@@ -402,13 +402,13 @@ export default function AddCoursePage() {
               </div>
             </div>
 
-            {/* نوع دوره وعدد الطلاب */}
+            {/* Lesson Type & Capacity */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">إعدادات دوره</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">Lesson Settings</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">مراحل الدراسيه*</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Semester *</label>
                   <select
                     name="semester"
                     value={formData.semester}
@@ -416,9 +416,9 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="one"> فصل دراسي اول </option>
-                    <option value="two">فصل دراسي ثاني</option>
-                    <option value="three">فصل دراسي ثالث</option>
+                    <option value="one">First semester</option>
+                    <option value="two">Second semester</option>
+                    <option value="three">Third semester</option>
                   </select>
                 </div>
 
@@ -426,13 +426,13 @@ export default function AddCoursePage() {
               </div>
             </div>
 
-            {/* التسعير */}
+            {/* Pricing */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-yellow-500 pr-3">التسعير</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-yellow-500 pr-3">Pricing</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">العملة *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Currency *</label>
                   <select
                     name="currency"
                     value={formData.currency}
@@ -440,15 +440,15 @@ export default function AddCoursePage() {
                     required
                     className="w-full p-4 rounded-xl bg-gray-50 text-gray-800 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   >
-                    <option value="USD">دولار أمريكي (USD)</option>
-                    <option value="EGP">جنيه مصري (EGP)</option>
-                    <option value="SAR">ريال سعودي (SAR)</option>
-                    <option value="AED">درهم إماراتي (AED)</option>
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="EGP">Egyptian Pound (EGP)</option>
+                    <option value="SAR">Saudi Riyal (SAR)</option>
+                    <option value="AED">UAE Dirham (AED)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">السعر الأصلي *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Original Price *</label>
                   <div className="relative">
                     <FiDollarSign className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     <input
@@ -466,7 +466,7 @@ export default function AddCoursePage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">الخصم (%)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">Discount (%)</label>
                   <div className="relative">
                     <FiPercent className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                     <input
@@ -484,11 +484,11 @@ export default function AddCoursePage() {
               </div>
             </div>
 
-            {/* ما سيتعلمه الطالب */}
+            {/* What students will learn */}
 <div>
   <label className="block text-sm font-medium text-gray-700 mb-3">
-    ما سيتعلمه الطالب *
-    <span className="text-xs text-gray-500 mr-2">(افصل كل نقطة بسطر جديد)</span>
+    What the student will learn *
+    <span className="text-xs text-gray-500 mr-2">(Separate each item on a new line)</span>
   </label>
   <textarea
     name="what_you_will_learn"
@@ -502,14 +502,14 @@ JavaScript Fundamentals
 Responsive Design
 ...`}
   />
-  <p className="text-xs text-gray-500 mt-2">اكتب كل نقطة في سطر منفصل</p>
+  <p className="text-xs text-gray-500 mt-2">Write each item on a separate line</p>
 </div>
 
-            {/* صورة دوره */}
+            {/* Lesson File */}
               <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">ملف دوره</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">Lesson Overview</h2>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">ملف دوره *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">Lesson File *</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200 bg-gray-50">
                   <input
                     type="file"
@@ -517,19 +517,19 @@ Responsive Design
                     onChange={handleFileChange}
                     accept=".pdf,.zip,.rar,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.mp4,.mp3"
                     className="hidden"
-                    id="course-file"
+                    id="lesson-file"
                   />
-                  <label htmlFor="course-file" className="cursor-pointer block">
+                  <label htmlFor="lesson-file" className="cursor-pointer block">
                     {selectedFile ? (
                       <div className="flex flex-col items-center">
                         {getFileIcon(selectedFile.name)}
                         <div className="mt-4 text-center">
                           <p className="font-medium text-gray-800 truncate max-w-xs">{selectedFile.name}</p>
                           <p className="text-sm text-gray-500 mt-1">
-                            حجم الملف: {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                            Size: {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                           </p>
                           <p className="text-sm text-gray-500">
-                            نوع الملف: {selectedFile.type || getFileExtension(selectedFile.name)}
+                            Type: {selectedFile.type || getFileExtension(selectedFile.name)}
                           </p>
                           <button
                             type="button"
@@ -541,22 +541,22 @@ Responsive Design
                             className="mt-3 text-red-600 hover:text-red-700 text-sm transition-colors inline-flex items-center"
                           >
                             <FiTrash2 className="ml-1" />
-                            إزالة الملف
+                            Remove file
                           </button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center">
                         <FiUpload className="text-4xl text-gray-400 mb-4" />
-                        <p className="text-gray-600 text-lg mb-2">انقر لرفع ملف دوره</p>
+                        <p className="text-gray-600 text-lg mb-2">Click to upload lesson file</p>
                         <p className="text-sm text-gray-500 mb-1">PDF, ZIP, DOC, PPT, MP4, MP3</p>
-                        <p className="text-xs text-gray-400">الحد الأقصى 100MB</p>
+                        <p className="text-xs text-gray-400">Maximum 100MB</p>
                       </div>
                     )}
                   </label>
                 </div>
                 
-                {/* إظهار معلومات الملف المختار */}
+                {/* Selected file info */}
                 {selectedFile && (
                   <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                     <div className="flex items-center justify-between">
@@ -566,14 +566,14 @@ Responsive Design
                           <p className="font-medium text-gray-800">{selectedFile.name}</p>
                           <p className="text-sm text-gray-600">
                             {(selectedFile.size / 1024 / 1024).toFixed(2)} MB • 
-                            تم التحديث: {new Date().toLocaleTimeString()}
+                            Updated: {new Date().toLocaleTimeString()}
                           </p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => {
-                          // عرض معاينة إذا كان ملف صورة
+                          // preview if image
                           if (selectedFile.type.startsWith('image/')) {
                             const reader = new FileReader()
                             reader.onloadend = () => {
@@ -585,7 +585,7 @@ Responsive Design
                         className="text-blue-600 hover:text-blue-700 text-sm flex items-center"
                       >
                         <FiEye className="ml-1" />
-                        معاينة
+                        Preview
                       </button>
                     </div>
                   </div>
@@ -593,11 +593,11 @@ Responsive Design
               </div>
             </div>
 
-            {/* صورة دوره */}
+            {/* Lesson Image */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">صورة دوره</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-pink-500 pr-3">Lesson Image</h2>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">صورة دوره *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">Lesson Image *</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-200">
                   <input
                     type="file"
@@ -606,23 +606,23 @@ Responsive Design
                     accept="image/*"
                     required
                     className="hidden"
-                    id="course-image"
+                    id="lesson-image"
                   />
-                  <label htmlFor="course-image" className="cursor-pointer">
+                  <label htmlFor="lesson-image" className="cursor-pointer">
                     {imagePreview ? (
                       <div className="flex flex-col items-center">
                         <img
                           src={imagePreview}
-                          alt="معاينة الصورة"
+                          alt="Image preview"
                           className="w-40 h-40 object-cover rounded-lg mb-4 border border-gray-200"
                         />
-                        <span className="text-blue-600 hover:text-blue-700 transition-colors">تغيير الصورة</span>
+                        <span className="text-blue-600 hover:text-blue-700 transition-colors">Change image</span>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center">
                         <FiUpload className="text-4xl text-gray-400 mb-4" />
-                        <p className="text-gray-600 text-lg mb-2">انقر لرفع صورة دوره</p>
-                        <p className="text-sm text-gray-500">PNG, JPG, JPEG - الحد الأقصى 10MB</p>
+                        <p className="text-gray-600 text-lg mb-2">Click to upload lesson image</p>
+                        <p className="text-sm text-gray-500">PNG, JPG, JPEG - Maximum 10MB</p>
                       </div>
                     )}
                   </label>
@@ -632,7 +632,7 @@ Responsive Design
 
 
 
-            {/* زر الإرسال */}
+            {/* Submit */}
             <div className="pt-8 border-t border-gray-200">
               <button
                 type="submit"
@@ -642,12 +642,12 @@ Responsive Design
                 {isLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white ml-3"></div>
-                    جاري إضافة دوره...
+                    Adding lesson...
                   </>
                 ) : (
                   <>
                     <FiPlus className="ml-3" />
-                    إضافة دوره
+                    Add Lesson
                   </>
                 )}
               </button>

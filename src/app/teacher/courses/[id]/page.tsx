@@ -128,7 +128,7 @@ function extractYouTubeID(url: string): string | null {
   return null;
 }
 
-// دالة لعرض محتوى الكورس
+// دالة لعرض محتوى الدروس
 const renderCourseContent = (detail: Course['details'][0]) => {
   const isZoom = detail.content_type === 'zoom';
   const isVideo = detail.content_type === 'video';
@@ -255,14 +255,14 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
 
       if (data.status === 200) {
         setCourse(data.data)
-        toast.success('تم تحميل تفاصيل الكورس بنجاح', {
+        toast.success('تم تحميل تفاصيل الدروس بنجاح', {
           icon: <span>🎓</span>
         })
       } else {
-        toast.error('حدث خطأ في تحميل تفاصيل الكورس')
+        toast.error('حدث خطأ في تحميل تفاصيل الدروس')
       }
     } catch (err) {
-      toast.error('حدث خطأ في تحميل تفاصيل الكورس')
+      toast.error('حدث خطأ في تحميل تفاصيل الدروس')
     } finally {
       setLoading(false)
     }
@@ -312,7 +312,7 @@ const ensureHttps = (url: string): string => {
     return (
       <Layout>
         <div className="p-6 bg-white min-h-screen flex items-center justify-center">
-          <div className="text-gray-700 text-xl">الكورس غير موجود</div>
+          <div className="text-gray-700 text-xl">الدرس غير موجود</div>
         </div>
       </Layout>
     )
@@ -343,7 +343,7 @@ const ensureHttps = (url: string): string => {
             className="inline-flex items-center bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-semibold"
           >
             <FiArrowLeft className="ml-2" />
-            العودة إلى الكورسات
+            العودة إلى الدروس
           </Link>
 
           <div className="flex gap-3">
@@ -424,7 +424,7 @@ const ensureHttps = (url: string): string => {
             <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
               <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-800">
                 <FiArrowRight className="ml-2 text-green-500" />
-                ماذا سوف تتعلم في هذا الكورس
+                ماذا سوف تتعلم في هذا الدرس
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {course.what_you_will_learn.split('\n').map((item, index) => (
@@ -443,7 +443,7 @@ const ensureHttps = (url: string): string => {
             {/* Course Content */}
             <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
               <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-bold text-gray-800">محتويات الكورس</h2>
+                <h2 className="text-2xl font-bold text-gray-800">محتويات الدرس</h2>
                 <div className="text-gray-500 flex items-center bg-gray-100 px-4 py-2 rounded-xl">
                   <FiVideo className="ml-2" />
                   <span>{course.details.length} محتوى</span>
@@ -536,7 +536,7 @@ const ensureHttps = (url: string): string => {
             {/* Course Info Card */}
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-3xl p-6 animate-slideUp border border-blue-200 shadow-2xl">
               <h2 className="text-xl font-bold mb-6 text-gray-800 border-b border-blue-300 pb-4">
-                📊 معلومات الكورس
+                📊 معلومات عن الدرس
               </h2>
 
               <div className="space-y-5">

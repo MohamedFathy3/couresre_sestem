@@ -148,7 +148,7 @@ export default function CourseStudentsPage() {
         <div className="p-6 bg-gray-50 min-h-screen flex items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mb-4"></div>
-            <div className="text-gray-600 text-lg">جار تحميل بيانات الطلاب...</div>
+            <div className="text-gray-600 text-lg">   loading...</div>
           </div>
         </div>
       </Layout>
@@ -178,12 +178,12 @@ export default function CourseStudentsPage() {
             className="inline-flex items-center bg-white hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-2xl transition-all duration-300 transform hover:-translate-x-2 shadow-lg hover:shadow-xl border border-gray-200"
           >
             <FiArrowLeft className="ml-2" />
-            العودة إلى الكورس
+          return to Course Details
           </Link>
 
           <div className="text-gray-600 bg-white px-4 py-2 rounded-xl border border-gray-300 shadow-sm">
             <FiUsers className="inline ml-2" />
-            {students.length} طالب
+            {students.length} Buyer
           </div>
         </div>
 
@@ -191,16 +191,16 @@ export default function CourseStudentsPage() {
         <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-200">
           <div className="flex justify-between items-center mb-8">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 mb-2">طلاب الكورس</h1>
-              <p className="text-gray-600">إدارة الطلاب المسجلين في هذا الكورس</p>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2"> Buyer lessons</h1>
+              <p className="text-gray-600">Manage buyers enrolled in this lessons</p>
             </div>
           </div>
 
           {students.length === 0 ? (
             <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-2xl border border-gray-200">
               <FiUsers className="w-24 h-24 mx-auto mb-6 text-gray-400" />
-              <p className="text-2xl mb-4">لا يوجد طلاب مسجلين</p>
-              <p className="text-lg text-gray-400">لم يسجل أي طالب في هذا الكورس بعد</p>
+              <p className="text-2xl mb-4">No buyers enrolled</p>
+              <p className="text-lg text-gray-400">No buyers have enrolled in this course yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -285,7 +285,7 @@ export default function CourseStudentsPage() {
                       </div>
                     ) : (
                       <div className="bg-gray-100 border border-gray-300 rounded-xl p-3 text-center">
-                        <p className="text-gray-500 text-sm">    التقييم </p>
+                        <p className="text-gray-500 text-sm">No rating yet</p>
                       </div>
                     )}
                   </div>
@@ -297,13 +297,13 @@ export default function CourseStudentsPage() {
                       className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg border border-blue-500"
                     >
                       <FiMessageSquare />
-                      {student.rating ? 'تعديل التقييم' : 'إضافة تقييم'}
+                      {student.rating ? ' add review' : ' add review'}
                     </button>
                     
                     <button
                       onClick={() => handleRemoveStudent(student.id)}
                       className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-xl flex items-center justify-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg border border-red-500"
-                      title="إزالة من الكورس"
+                      title="Remove from course"
                     >
                       <FiTrash2 />
                     </button>
@@ -320,7 +320,7 @@ export default function CourseStudentsPage() {
             <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-200 animate-scaleIn">
               {/* Header */}
               <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
-                <h2 className="text-xl font-bold text-gray-800">تقييم الطالب</h2>
+                <h2 className="text-xl font-bold text-gray-800">Student Rating</h2>
                 <button 
                   onClick={() => setShowCommentModal(false)} 
                   className="text-gray-500 hover:text-gray-700 transition-all duration-300 transform hover:rotate-90 p-2 rounded-full hover:bg-gray-100"
@@ -344,7 +344,7 @@ export default function CourseStudentsPage() {
 
               {/* Rating */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-3">التقييم</label>
+                <label className="block text-sm font-medium text-gray-700 mb-3">Rating</label>
                 <div className="flex justify-center space-x-1 space-x-reverse">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -366,24 +366,24 @@ export default function CourseStudentsPage() {
                 </div>
                 <div className="text-center mt-2">
                   <span className="text-gray-600 text-sm">
-                    {commentData.rating} من 5 نجوم
+                    {commentData.rating} Rating
                   </span>
                 </div>
               </div>
 
               {/* Comment */}
               <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">التعليق</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Comment</label>
                 <textarea
                   value={commentData.comment}
                   onChange={(e) => setCommentData(prev => ({ ...prev, comment: e.target.value }))}
                   rows={4}
                   className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all resize-none"
-                  placeholder="اكتب تعليقك عن الطالب..."
+                  placeholder="Enter your comment about the student..."
                   maxLength={500}
                 />
                 <div className="text-gray-500 text-xs mt-1 text-left">
-                  {commentData.comment.length}/500 حرف
+                  {commentData.comment.length}/500 characters
                 </div>
               </div>
 
@@ -394,14 +394,14 @@ export default function CourseStudentsPage() {
                   className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg border border-green-500"
                 >
                   <FiStar />
-                  حفظ التقييم
+                  Submit Review
                 </button>
                 
                 <button
                   onClick={() => setShowCommentModal(false)}
                   className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg border border-gray-300"
                 >
-                  إلغاء
+                  cancel
                 </button>
               </div>
             </div>

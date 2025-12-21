@@ -209,9 +209,9 @@ const CourseModal = ({
     } catch (err: any) {
       if (err?.errors) {
         setErrors(err.errors)
-        toast.error('هناك بعض الأخطاء في البيانات')
+        toast.error('There are some data errors')
       } else {
-        toast.error(err.message || 'حدث خطأ أثناء التحديث')
+        toast.error(err.message || 'An error occurred while updating')
       }
     }
   }
@@ -252,7 +252,7 @@ const CourseModal = ({
     <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-800">تعديل الكورس</h2>
+          <h2 className="text-2xl font-bold text-gray-800">Edit Course</h2>
           <button 
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 transition-colors"
@@ -264,7 +264,7 @@ const CourseModal = ({
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">عنوان الكورس *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Course Title *</label>
               <input
                 type="text"
                 name="title"
@@ -279,7 +279,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الأصلي *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Original Price *</label>
               <input
                 type="number"
                 name="original_price"
@@ -296,7 +296,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">السعر الحالي *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Current Price *</label>
               <input
                 type="number"
                 name="price"
@@ -313,7 +313,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">الخصم (%) *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Discount (%) *</label>
               <input
                 type="number"
                 name="discount"
@@ -330,7 +330,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">الترم الدراسي *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Semester *</label>
               <select
                 name="semester"
                 value={formData.semester}
@@ -338,9 +338,9 @@ const CourseModal = ({
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="one">الفصل الدراسي الأول</option>
-                <option value="two">الفصل الدراسي الثاني</option>
-                <option value="three">الفصل الدراسي الثالث</option>
+                <option value="one">First Semester</option>
+                <option value="two">Second Semester</option>
+                <option value="three">Third Semester</option>
               </select>
               {errors.semester && (
                 <p className="text-red-500 text-sm mt-1">{errors.semester.join(', ')}</p>
@@ -348,7 +348,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">المرحلة *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Stage *</label>
               <select
                 name="stage_id"
                 value={formData.stage_id}
@@ -356,7 +356,7 @@ const CourseModal = ({
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="">اختر المرحلة</option>
+                <option value="">Select Stage</option>
                 {stages.map((stage) => (
                   <option key={stage.id} value={stage.id}>
                     {stage.name}
@@ -369,7 +369,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">المادة *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Subject *</label>
               <select
                 name="subject_id"
                 value={formData.subject_id}
@@ -377,7 +377,7 @@ const CourseModal = ({
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="">اختر المادة</option>
+                <option value="">Select Subject</option>
                 {subjects.map((subject) => (
                   <option key={subject.id} value={subject.id}>
                     {subject.name}
@@ -390,7 +390,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">البلد *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Country *</label>
               <select
                 name="country_id"
                 value={formData.country_id}
@@ -398,7 +398,7 @@ const CourseModal = ({
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="">اختر البلد</option>
+                <option value="">Select Country</option>
                 {countries.map((country) => (
                   <option key={country.id} value={country.id}>
                     {country.name}
@@ -411,14 +411,14 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">المنهج الدراسي</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Curriculum</label>
               <select
                 name="curricula_id"
                 value={formData.curricula_id}
                 onChange={handleChange}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
               >
-                <option value="">اختر المنهج (اختياري)</option>
+                <option value="">Select Curriculum (Optional)</option>
                 {curriculums.map((curriculum) => (
                   <option key={curriculum.id} value={curriculum.id}>
                     {curriculum.name}
@@ -431,7 +431,7 @@ const CourseModal = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">الوصف *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Description *</label>
               <textarea
                 name="description"
                 value={formData.description}
@@ -446,14 +446,14 @@ const CourseModal = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">ماذا سوف تتعلم</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">What You Will Learn</label>
               <textarea
                 name="what_you_will_learn"
                 value={formData.what_you_will_learn}
                 onChange={handleChange}
                 rows={3}
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                placeholder="اكتب ما سيتعلمه الطلاب في هذا الكورس..."
+                placeholder="Write what students will learn in this course..."
               />
               {errors.what_you_will_learn && (
                 <p className="text-red-500 text-sm mt-1">{errors.what_you_will_learn.join(', ')}</p>
@@ -461,7 +461,7 @@ const CourseModal = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">صورة الكورس</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Course Image</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
@@ -474,20 +474,20 @@ const CourseModal = ({
                     />
                     <label htmlFor="course-image-input" className="cursor-pointer block">
                       <div className="text-center">
-                        <p className="text-gray-600 text-sm">انقر لرفع صورة جديدة</p>
-                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG - الحد الأقصى 10MB</p>
+                        <p className="text-gray-600 text-sm">Click to upload new image</p>
+                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, JPEG - Max 10MB</p>
                       </div>
                     </label>
                   </div>
                 </div>
                 
                 <div className="md:w-1/3">
-                  <p className="text-sm font-medium mb-2 text-gray-700">المعاينة:</p>
+                  <p className="text-sm font-medium mb-2 text-gray-700">Preview:</p>
                   {imagePreview ? (
                     <div className="relative">
                       <img 
                         src={imagePreview} 
-                        alt="معاينة الصورة" 
+                        alt="Image Preview" 
                         className="w-full h-40 object-cover rounded-lg border border-gray-300"
                       />
                       <button
@@ -505,10 +505,10 @@ const CourseModal = ({
                     <div className="relative">
                       <img 
                         src={course.image} 
-                        alt="الصورة الحالية" 
+                        alt="Current Image" 
                         className="w-full h-40 object-cover rounded-lg border border-gray-300"
                       />
-                      <p className="text-xs text-gray-500 mt-1 text-center">الصورة الحالية</p>
+                      <p className="text-xs text-gray-500 mt-1 text-center">Current Image</p>
                     </div>
                   ) : (
                     <div className="w-full h-40 bg-gray-100 rounded-lg border border-gray-300 flex items-center justify-center">
@@ -523,7 +523,7 @@ const CourseModal = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">ملف الكورس</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Course File</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
@@ -536,7 +536,7 @@ const CourseModal = ({
                     />
                     <label htmlFor="course-file-input" className="cursor-pointer block">
                       <div className="text-center">
-                        <p className="text-gray-600 text-sm">انقر لرفع ملف جديد</p>
+                        <p className="text-gray-600 text-sm">Click to upload new file</p>
                         <p className="text-xs text-gray-500 mt-1">PDF, Word, Excel, PowerPoint, ZIP</p>
                       </div>
                     </label>
@@ -544,7 +544,7 @@ const CourseModal = ({
                 </div>
                 
                 <div className="md:w-1/3">
-                  <p className="text-sm font-medium mb-2 text-gray-700">الملف الحالي:</p>
+                  <p className="text-sm font-medium mb-2 text-gray-700">Current File:</p>
                   {selectedFile ? (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                       <div className="flex items-center gap-2 mb-2">
@@ -565,7 +565,7 @@ const CourseModal = ({
                         className="text-red-600 hover:text-red-700 text-sm transition-colors flex items-center gap-1"
                       >
                         <FiTrash2 size={14} />
-                        إزالة الملف
+                        Remove File
                       </button>
                     </div>
                   ) : course?.file_path ? (
@@ -573,8 +573,8 @@ const CourseModal = ({
                       <div className="flex items-center gap-2 mb-2">
                         {getFileIcon(course.file_path)}
                         <div className="flex-1">
-                          <p className="font-medium text-gray-800 text-sm">ملف الكورس الحالي</p>
-                          <p className="text-xs text-gray-500">تم رفعه مسبقاً</p>
+                          <p className="font-medium text-gray-800 text-sm">Current Course File</p>
+                          <p className="text-xs text-gray-500">Previously uploaded</p>
                         </div>
                       </div>
                       <a
@@ -584,13 +584,13 @@ const CourseModal = ({
                         className="text-blue-600 hover:text-blue-700 text-sm transition-colors flex items-center gap-1"
                       >
                         <FiDownload size={14} />
-                        تنزيل الملف
+                        Download File
                       </a>
                     </div>
                   ) : (
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
                       <FiFile className="text-2xl text-gray-400 mx-auto mb-2" />
-                      <p className="text-sm text-gray-500">لا يوجد ملف مرفوع</p>
+                      <p className="text-sm text-gray-500">No file uploaded</p>
                     </div>
                   )}
                 </div>
@@ -607,14 +607,14 @@ const CourseModal = ({
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-medium transition-colors flex items-center gap-2"
             >
               <FiEdit />
-              حفظ التغييرات
+              Save Changes
             </button>
             <button
               type="button"
               onClick={onClose}
               className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-8 py-3 rounded-xl font-medium transition-colors"
             >
-              إلغاء
+              Cancel
             </button>
           </div>
         </form>
@@ -698,25 +698,25 @@ export default function CoursesPage() {
       if (data.status === 200) {
         return data.data || [];
       } else {
-        throw new Error(data.message || "فشل في جلب البيانات");
+        throw new Error(data.message || "Failed to fetch data");
       }
     } catch (err) {
-      toast.error("حدث خطأ أثناء جلب البيانات");
+      toast.error("An error occurred while fetching data");
       return [];
     }
   };
 
   const semesterConfig: Record<string, { label: string; className: string }> = {
     one: {
-      label: 'الفصل الأول',
+      label: 'First Semester',
       className: 'bg-purple-100 text-purple-800',
     },
     two: {
-      label: 'الفصل الثاني',
+      label: 'Second Semester',
       className: 'bg-pink-100 text-pink-800',
     },
     three: {
-      label: 'الفصل الثالث',
+      label: 'Third Semester',
       className: 'bg-blue-100 text-blue-800',
     },
   };
@@ -738,14 +738,14 @@ export default function CoursesPage() {
         curriculums: curriculumsData 
       };
     } catch (err) {
-      toast.error("تعذر تحميل البيانات");
+      toast.error("Could not load data");
       return { stages: [], countries: [], subjects: [], curriculums: [] };
     } finally {
       setLoading(false);
     }
   };
 
-  // دالة التحقق من التوثيق والحصول على teacher ID
+  // Authentication check function to get teacher ID
   const checkTeacherAuth = async (): Promise<number | null> => {
     try {
       const token = Cookies.get('teacher_token');
@@ -781,11 +781,11 @@ export default function CoursesPage() {
     try {
       setLoading(true);
       
-      // أولاً: التحقق من التوثيق والحصول على teacher ID
+      // First: Check authentication and get teacher ID
       const teacherId = await checkTeacherAuth();
       
       if (!teacherId) {
-        toast.error('يرجى تسجيل الدخول أولاً');
+        toast.error('Please login first');
         return;
       }
 
@@ -811,16 +811,16 @@ export default function CoursesPage() {
       }
       
       const data = await res.json();
-      console.log('📊 Fetched courses data:', data);
+      console.log('📊 Fetched lessons data:', data);
       
       if (data.status === 200) {
         setCourses(data.data || []);
       } else {
-        toast.error(data.message || 'حدث خطأ في تحميل الكورسات');
+        toast.error(data.message || 'Failed to load lessons');
       }
     } catch (err) {
-      console.error('❌ Error fetching courses:', err);
-      toast.error('حدث خطأ في تحميل الكورسات');
+      console.error('❌ Error fetching lessons:', err);
+      toast.error('Failed to load lessons');
     } finally {
       setLoading(false);
     }
@@ -842,7 +842,7 @@ export default function CoursesPage() {
       
       const token = Cookies.get('teacher_token')
       if (!token) {
-        toast.error('يرجى تسجيل الدخول أولاً')
+        toast.error('Please login first')
         return
       }
       
@@ -858,21 +858,21 @@ export default function CoursesPage() {
       
       if (!res.ok) {
         if (data.errors) {
-          const error = new Error(data.message || 'فشل في التحديث')
+          const error = new Error(data.message || 'Update failed')
           error.errors = data.errors
           throw error
         }
-        throw new Error(data.message || 'فشل في التحديث')
+        throw new Error(data.message || 'Update failed')
       }
       
       if (data.status === 200 || data.success) {
-        toast.success('تم التحديث بنجاح')
+        toast.success('Updated successfully')
         fetchCourses()
         setIsModalOpen(false)
         return
       }
       
-      throw new Error(data.message || 'فشل في التحديث')
+      throw new Error(data.message || 'Update failed')
     } catch (err) {
       throw err
     }
@@ -880,14 +880,14 @@ export default function CoursesPage() {
 
   useEffect(() => {
     const loadAllData = async () => {
-      // جلب البيانات الأساسية
+      // Fetch basic data
       const { stages, countries, subjects, curriculums } = await fetchAllData();
       setStages(stages);
       setCountries(countries);
       setSubjects(subjects);
       setCurriculums(curriculums);
       
-      // جلب الكورسات بعد التأكد من التوثيق
+      // Fetch courses after authentication check
       await fetchCourses();
     };
     
@@ -936,12 +936,12 @@ export default function CoursesPage() {
   const hasActiveFilters = Object.values(filters).some(value => value !== '')
 
   const handleDeleteCourse = async (courseId: number) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الكورس؟')) return
+    if (!confirm('Are you sure you want to delete this course?')) return
 
     try {
       const token = Cookies.get('teacher_token')
       if (!token) {
-        toast.error('يرجى تسجيل الدخول أولاً')
+        toast.error('Please login first')
         return
       }
 
@@ -959,13 +959,13 @@ export default function CoursesPage() {
       const data = await res.json()
 
       if (res.ok && (data.status === 200 || data.message?.includes("success"))) {
-        toast.success('تم حذف الكورس بنجاح')
+        toast.success('lessons deleted successfully')
         fetchCourses()
       } else {
-        toast.error(data.message || 'فشل في حذف الكورس')
+        toast.error(data.message || 'Failed to delete course')
       }
     } catch (err) {
-      toast.error('حدث خطأ أثناء الحذف')
+      toast.error('An error occurred while deleting')
     }
   }
 
@@ -973,7 +973,7 @@ export default function CoursesPage() {
     return (
       <Layout>
         <div className="p-6 bg-white min-h-screen flex items-center justify-center">
-          <div className="text-gray-600">جار التحميل...</div>
+          <div className="text-gray-600">Loading...</div>
         </div>
       </Layout>
     )
@@ -987,8 +987,8 @@ export default function CoursesPage() {
         <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
           <div className="flex flex-wrap justify-between items-center gap-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800 mb-2">إدارة الكورسات</h1>
-              <p className="text-gray-600">إدارة وعرض جميع الكورسات الخاصة بك</p>
+              <h1 className="text-3xl font-bold text-gray-800 mb-2">lessons Management</h1>
+              <p className="text-gray-600">Manage and view all your lessons</p>
             </div>
             
             <div className="flex gap-4 flex-wrap">
@@ -996,7 +996,7 @@ export default function CoursesPage() {
                 <FiSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="ابحث عن كورس، معلم، أو مادة..."
+                  placeholder="Search for lessons, teacher, or subject..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="bg-white border border-gray-300 text-gray-800 p-3 rounded-xl pl-12 w-80 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
@@ -1012,7 +1012,7 @@ export default function CoursesPage() {
                 }`}
               >
                 <FiFilter /> 
-                فلاتر
+                Filters
                 {hasActiveFilters && (
                   <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                 )}
@@ -1051,7 +1051,7 @@ export default function CoursesPage() {
         {showFilters && (
           <div className="bg-white rounded-2xl p-6 mb-6 shadow-sm border border-gray-200">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-gray-800">فلاتر البحث</h2>
+              <h2 className="text-xl font-bold text-gray-800">Search Filters</h2>
               <div className="flex gap-3">
                 {hasActiveFilters && (
                   <button 
@@ -1059,7 +1059,7 @@ export default function CoursesPage() {
                     className="text-sm text-gray-600 hover:text-gray-800 flex items-center gap-1 transition-colors"
                   >
                     <FiX size={16} />
-                    إعادة الضبط
+                    Reset
                   </button>
                 )}
                 <button 
@@ -1073,13 +1073,13 @@ export default function CoursesPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">المرحلة الدراسية</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Stage</label>
                 <select
                   value={filters.stage}
                   onChange={(e) => handleFilterChange('stage', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
-                  <option value="">جميع المراحل</option>
+                  <option value="">All Stages</option>
                   {stages.map(stage => (
                     <option key={stage.id} value={stage.id}>{stage.name}</option>
                   ))}
@@ -1087,13 +1087,13 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">المادة</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Subject</label>
                 <select
                   value={filters.subject}
                   onChange={(e) => handleFilterChange('subject', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
-                  <option value="">جميع المواد</option>
+                  <option value="">All Subjects</option>
                   {subjects.map(subject => (
                     <option key={subject.id} value={subject.id}>{subject.name}</option>
                   ))}
@@ -1101,13 +1101,13 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">البلد</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Country</label>
                 <select
                   value={filters.country}
                   onChange={(e) => handleFilterChange('country', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
-                  <option value="">جميع البلدان</option>
+                  <option value="">All Countries</option>
                   {countries.map(country => (
                     <option key={country.id} value={country.id}>{country.name}</option>
                   ))}
@@ -1115,13 +1115,13 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">المنهج الدراسي</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Curriculum</label>
                 <select
                   value={filters.curriculum}
                   onChange={(e) => handleFilterChange('curriculum', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
-                  <option value="">جميع المناهج</option>
+                  <option value="">All Curriculums</option>
                   {curriculums.map(curriculum => (
                     <option key={curriculum.id} value={curriculum.id}>{curriculum.name}</option>
                   ))}
@@ -1129,20 +1129,20 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">نوع الكورس</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">lessons Type</label>
                 <select
                   value={filters.type}
                   onChange={(e) => handleFilterChange('type', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 >
-                  <option value="">جميع الأنواع</option>
-                  <option value="online">اونلاين</option>
-                  <option value="recorded">مسجل</option>
+                  <option value="">All Types</option>
+                  <option value="online">Online</option>
+                  <option value="recorded">Recorded</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">أقل سعر</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Min Price</label>
                 <input
                   type="number"
                   value={filters.minPrice}
@@ -1154,19 +1154,19 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">أعلى سعر</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Max Price</label>
                 <input
                   type="number"
                   value={filters.maxPrice}
                   onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                  placeholder="أي سعر"
+                  placeholder="Any price"
                   min="0"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">أقل عدد مشتركين</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Min Subscribers</label>
                 <input
                   type="number"
                   value={filters.minSubscribers}
@@ -1178,13 +1178,13 @@ export default function CoursesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-gray-700">أعلى عدد مشتركين</label>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Max Subscribers</label>
                 <input
                   type="number"
                   value={filters.maxSubscribers}
                   onChange={(e) => handleFilterChange('maxSubscribers', e.target.value)}
                   className="w-full bg-white border border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                  placeholder="أي عدد"
+                  placeholder="Any number"
                   min="0"
                 />
               </div>
@@ -1198,12 +1198,12 @@ export default function CoursesPage() {
               <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <FiBook size={40} className="text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">لا توجد كورسات</h3>
-              <p className="text-gray-600 mb-6">لم تقم بإنشاء أي كورسات بعد أو لا توجد كورسات تطابق معايير البحث</p>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">No lessons Found</h3>
+              <p className="text-gray-600 mb-6">You haven&apos;t created any lessons yet or no lessons match your search criteria</p>
               <Link href="/teacher/create_course">
                 <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-colors flex items-center gap-2 mx-auto">
                   <FiPlus />
-                  إنشاء كورس جديد
+                  Create New lessons
                 </button>
               </Link>
             </div>
@@ -1224,14 +1224,14 @@ export default function CoursesPage() {
                         ? 'bg-green-100 text-green-800' 
                         : 'bg-blue-100 text-blue-800'
                     }`}>
-                      {course.type === 'online' ? 'اونلاين' : 'مسجل'}
+                      {course.type === 'online' ? 'Online' : 'Recorded'}
                     </span>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-medium ${
                         semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
                       }`}
                     >
-                      {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+                      {semesterConfig[course.semester]?.label ?? 'Not Specified'}
                     </span>
                   </div>
                 </div>
@@ -1251,7 +1251,7 @@ export default function CoursesPage() {
                       </div>
                       {course.discount && (
                         <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">
-                          {course.discount}% خصم
+                          {course.discount}% off
                         </span>
                       )}
                     </div>
@@ -1261,7 +1261,7 @@ export default function CoursesPage() {
                         <div className="flex items-center gap-2">
                           {getFileIcon(course.file_path)}
                           <span className="text-xs text-gray-700 truncate max-w-[120px]">
-                             الملخص
+                            Summary
                           </span>
                         </div>
                         <a
@@ -1271,14 +1271,14 @@ export default function CoursesPage() {
                           className="text-blue-600 hover:text-blue-700 text-xs transition-colors flex items-center gap-1"
                         >
                           <FiDownload size={12} />
-                          تنزيل
+                          Download
                         </a>
                       </div>
                     )}
 
                     {course.curriculum && (
                       <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <span className="font-medium">المنهج:</span>
+                        <span className="font-medium">Curriculum:</span>
                         <span className="bg-gray-100 px-2 py-1 rounded text-xs">
                           {course.curriculum.name}
                         </span>
@@ -1289,11 +1289,11 @@ export default function CoursesPage() {
                   <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
                     <div className="flex items-center gap-1">
                       <FiUsers />
-                      <span>{course.subscribers_count} مشترك</span>
+                      <span>{course.subscribers_count} subscribers</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <FiEye />
-                      <span>{course.views_count} مشاهدة</span>
+                      <span>{course.views_count} views</span>
                     </div>
                   </div>
 
@@ -1315,19 +1315,19 @@ export default function CoursesPage() {
                       className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
                     >
                       <FiEdit size={16} />
-                      <span className="text-sm">تعديل</span>
+                      <span className="text-sm">Edit</span>
                     </button>
                     <button 
                       onClick={() => handleDeleteCourse(course.id)}
                       className="flex-1 bg-red-500 hover:bg-red-600 text-white p-2 rounded-xl transition-colors flex items-center justify-center gap-1"
                     >
                       <FiTrash2 size={16} />
-                      <span className="text-sm">حذف</span>
+                      <span className="text-sm">Delete</span>
                     </button>
                     <Link href={`/teacher/courses/${course.id}`} className="flex-1">
                       <button className="w-full bg-green-500 hover:bg-green-600 text-white p-2 rounded-xl transition-colors flex items-center justify-center gap-1">
                         <FiEye size={16} />
-                        <span className="text-sm">عرض</span>
+                        <span className="text-sm">View</span>
                       </button>
                     </Link>
                   </div>
@@ -1341,13 +1341,13 @@ export default function CoursesPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">الكورس</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المعلم</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المرحلة</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المادة</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">المنهج</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">السعر</th>
-                    <th className="p-4 text-right text-sm font-semibold text-gray-700">الإجراءات</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">lessons</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Teacher</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Stage</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Subject</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Curriculum</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Price</th>
+                    <th className="p-4 text-right text-sm font-semibold text-gray-700">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1368,7 +1368,7 @@ export default function CoursesPage() {
                                   semesterConfig[course.semester]?.className ?? 'bg-gray-100 text-gray-800'
                                 }`}
                               >
-                                {semesterConfig[course.semester]?.label ?? 'غير محدد'}
+                                {semesterConfig[course.semester]?.label ?? 'Not Specified'}
                               </span>
                             </div>
                           </div>
@@ -1418,21 +1418,21 @@ export default function CoursesPage() {
                               setIsModalOpen(true)
                             }}
                             className="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-xl transition-colors"
-                            title="تعديل"
+                            title="Edit"
                           >
                             <FiEdit size={16} />
                           </button>
                           <button 
                             onClick={() => handleDeleteCourse(course.id)}
                             className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-xl transition-colors"
-                            title="حذف"
+                            title="Delete"
                           >
                             <FiTrash2 size={16} />
                           </button>
                           <Link href={`/teacher/courses/${course.id}`}>
                             <button 
                               className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-xl transition-colors"
-                              title="عرض التفاصيل"
+                              title="View Details"
                             >
                               <FiEye size={16} />
                             </button>

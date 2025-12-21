@@ -91,44 +91,12 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
             className="hidden md:flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
           >
             <Eye className="h-4 w-4" />
-            <span className="text-sm font-medium">شاهد الويب سايت</span>
+            <span className="text-sm font-medium">View Website</span>
             <ExternalLink className="h-3 w-3" />
           </button>
 
           {/* Notifications */}
-          <div className="relative" ref={notificationsRef}>
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors duration-200"
-              title="الإشعارات"
-            >
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 h-5 w-5 text-xs text-white bg-red-500 rounded-full flex items-center justify-center border-2 border-white">
-                3
-              </span>
-            </button>
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl z-50 overflow-hidden">
-                <div className="p-4 border-b border-gray-100">
-                  <h3 className="text-sm font-semibold text-gray-800">الإشعارات</h3>
-                </div>
-                <div className="max-h-60 overflow-y-auto">
-                  <div className="p-3 hover:bg-gray-50 border-b border-gray-100">
-                    <p className="text-sm text-gray-700">📩 لديك رسالة جديدة من الطالب</p>
-                    <span className="text-xs text-gray-500">منذ 5 دقائق</span>
-                  </div>
-                  <div className="p-3 hover:bg-gray-50 border-b border-gray-100">
-                    <p className="text-sm text-gray-700">✅ تمت الموافقة على طلب السحب</p>
-                    <span className="text-xs text-gray-500">منذ ساعة</span>
-                  </div>
-                  <div className="p-3 hover:bg-gray-50">
-                    <p className="text-sm text-gray-700">🎓 طالب جديد انضم إلى دورة</p>
-                    <span className="text-xs text-gray-500">منذ 3 ساعات</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+
 
           {/* Theme Toggle */}
           <ThemeToggle />
@@ -169,7 +137,7 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
                     onClick={handleViewWebsite}
                   >
                     <Eye className="h-4 w-4" />
-                    <span className="text-sm">شاهد الويب سايت</span>
+                    <span className="text-sm">View Website</span>
                   </li>
                   
                   <li
@@ -177,7 +145,7 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
                     onClick={handleLogout}
                   >
                     <LogOut className="h-4 w-4" />
-                    <span className="text-sm">تسجيل الخروج</span>
+                    <span className="text-sm">Logout</span>
                   </li>
                 </ul>
               </div>

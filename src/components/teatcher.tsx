@@ -30,8 +30,8 @@ export default function Sidebar({
 
   const navItems = [
     { name: 'Dashboard', icon: Home, href: '/teacher' },
-    { name: 'Course', icon: UserIcon, href: '/teacher/courses' },
-    { name: 'Create Course', icon: UserIcon, href: '/teacher/create_course' },
+    { name: 'Lessons', icon: UserIcon, href: '/teacher/courses' },
+    { name: 'Create Lessons', icon: UserIcon, href: '/teacher/create_course' },
     // { name: 'Withdraw money', icon: FiArrowDownCircle, href: '/teacher/money' },
     { name: 'resources', icon: Library, href: '/teacher/library' },
     // { name: 'Chat', icon: MessageCircle, href: '/teacher/showchat' },

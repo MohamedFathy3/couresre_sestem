@@ -122,7 +122,7 @@ export default function DashboardPage() {
         if (data.result === 'Success' && data.message.teacher) {
           setTeacher(data.message.teacher);
           
-          // تحويل بيانات الكورسات إلى تنسيق مناسب للرسم البياني
+          // تحويل بيانات الدرس إلى تنسيق مناسب للرسم البياني
           if (data.message.teacher.courses && data.message.teacher.courses.length > 0) {
             const formattedData = data.message.teacher.courses.map((course) => ({
               name: course.course_name,
@@ -154,7 +154,7 @@ export default function DashboardPage() {
         <div className="p-6 bg-gray-50 min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">جاري تحميل البيانات...</p>
+            <p className="text-gray-600">  loading...</p>
           </div>
         </div>
       </Layout>
@@ -166,7 +166,7 @@ export default function DashboardPage() {
       <Layout>
         <div className="p-6 bg-gray-50 min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <p className="text-red-600 text-lg">حدث خطأ في تحميل البيانات</p>
+            <p className="text-red-600 text-lg"> errer during data</p>
           </div>
         </div>
       </Layout>
@@ -178,8 +178,8 @@ export default function DashboardPage() {
       <div className="p-6 bg-gray-50 min-h-screen">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">لوحة تحكم المعلم</h1>
-          <p className="text-gray-600">نظرة عامة على أدائك وإحصائياتك</p>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">  Dashboard Teacher </h1>
+          <p className="text-gray-600"> Generally based on your performance and statistics</p>
         </div>
         
         {/* معلومات المعلم */}
@@ -202,12 +202,12 @@ export default function DashboardPage() {
                 <p className="text-gray-600">{teacher.email}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-sm text-gray-500">{teacher.country?.name}</span>
-                  <span className="text-blue-600 font-medium">• {teacher.commission} عمولة</span>
+                  <span className="text-blue-600 font-medium">• {teacher.commission} commission</span>
                 </div>
               </div>
             </div>
             <div className="text-left bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl px-4 py-3 border border-blue-200">
-              <p className="text-blue-600 text-sm font-medium">نسبة العمولة</p>
+              <p className="text-blue-600 text-sm font-medium">commission percentage</p>
               <p className="text-2xl font-bold text-blue-700">{teacher.commission}</p>
             </div>
           </div>
@@ -219,7 +219,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي الزائرين</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">Total Students</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.students_count}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
@@ -232,11 +232,11 @@ export default function DashboardPage() {
             </div>
           </div>
           
-          {/* الكورسات */}
+          {/* الدرس  */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي دروس</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">Total Courses</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.courses_count}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
@@ -253,7 +253,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">متوسط التقييم</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">Average Rating</h2>
                 <p className="text-3xl font-bold text-gray-800">{teacher.average_rating}/5</p>
                 <div className="flex items-center gap-1 mt-2">
                   <div className="flex">
@@ -280,7 +280,7 @@ export default function DashboardPage() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-gray-600 text-sm font-medium mb-2">إجمالي الأرباح</h2>
+                <h2 className="text-gray-600 text-sm font-medium mb-2">Total Income</h2>
                 <p className="text-3xl font-bold text-gray-800">${teacher.total_income.toLocaleString()}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
@@ -299,15 +299,15 @@ export default function DashboardPage() {
           {/* رسم بياني عمودي */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-gray-800">أداء الدروس</h2>
+              <h2 className="text-lg font-semibold text-gray-800">lessons Performance</h2>
               <div className="flex gap-2">
                 <div className="flex items-center gap-1">
                   <div className="w-3 h-3 bg-blue-500 rounded"></div>
-                  <span className="text-sm text-gray-600">الطلاب</span>
+                  <span className="text-sm text-gray-600">Students</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <div className="w-3 h-3 bg-green-500 rounded"></div>
-                  <span className="text-sm text-gray-600">الإيرادات</span>
+                  <span className="text-sm text-gray-600">Income</span>
                 </div>
               </div>
             </div>
@@ -341,7 +341,7 @@ export default function DashboardPage() {
                       dataKey="طلاب" 
                       fill="#3B82F6" 
                       radius={[4, 4, 0, 0]}
-                      name="عدد الطلاب"
+                      name="عدد المشترين"
                     />
                     <Bar 
                       dataKey="إيرادات" 
@@ -354,8 +354,8 @@ export default function DashboardPage() {
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-gray-500">
                   <FiBook className="text-4xl text-gray-300 mb-2" />
-                  <p>لا توجد بيانات للعرض</p>
-                  <p className="text-sm text-gray-400">ابدأ بإضافة كورساتك الأولى</p>
+                  <p>  No data available for display</p>
+                  <p className="text-sm text-gray-400"> Start by adding your first courses</p>
                 </div>
               )}
             </div>
@@ -364,10 +364,8 @@ export default function DashboardPage() {
           {/* رسم بياني دائري */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold text-gray-800">توزيع الطلاب</h2>
-              <div className="text-sm text-gray-500">
-                حسب الجنسية
-              </div>
+              <h2 className="text-lg font-semibold text-gray-800">Students Distribution</h2>
+           
             </div>
             <div className="h-80">
               {categoryData.length > 0 && teacher.students_count > 0 ? (
@@ -395,30 +393,30 @@ export default function DashboardPage() {
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-gray-500">
                   <FiUsers className="text-4xl text-gray-300 mb-2" />
-                  <p>لا توجد بيانات للعرض</p>
-                  <p className="text-sm text-gray-400">لا يوجد طلاب مسجلين بعد</p>
+                  <p>  No data available for display</p>
+                  <p className="text-sm text-gray-400"> Start by adding your first courses</p>
                 </div>
               )}
             </div>
           </div>
         </div>
         
-        {/* قسم الكورسات */}
+        {/* قسم الدرس  */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-semibold text-gray-800">كورساتي</h2>
+            <h2 className="text-lg font-semibold text-gray-800">My lessons</h2>
             <div className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-medium border border-blue-200">
-              {teacher.courses_count} كورس
+              {teacher.courses_count} lessons
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead>
                 <tr className="bg-gray-50">
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">اسم الكورس</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">عدد الطلاب</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">إيرادات الكورس</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">حصتي</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Course Name</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Number of Students</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Course Income</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">My Share</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -453,8 +451,8 @@ export default function DashboardPage() {
                     <td colSpan={4} className="px-6 py-8 text-center">
                       <div className="flex flex-col items-center text-gray-500">
                         <FiBook className="text-3xl text-gray-300 mb-2" />
-                        <p>لا توجد كورسات حتى الآن</p>
-                        <p className="text-sm text-gray-400 mt-1">ابدأ بإضافة كورسك الأول</p>
+                        <p>No lessons available yet</p>
+                        <p className="text-sm text-gray-400 mt-1">Start by adding your first lessons</p>
                       </div>
                     </td>
                   </tr>

@@ -102,7 +102,7 @@ export default function TeacherProfilePage() {
 
   useEffect(() => {
     if (teacher) {
-      // تحديث الـ form data
+      // update form data
       setFormData({
         name: teacher.name || '',
         email: teacher.email || '',
@@ -119,11 +119,11 @@ export default function TeacherProfilePage() {
         branch_name: teacher.branch_name || ''
       })
 
-      // تحديث المراحل المختارة
+      // update selected stages
       const stageIds = teacher.stages?.map(stage => stage.id.toString()) || []
       setSelectedStages(stageIds)
 
-      // تحديث المواد المختارة
+      // update selected subjects
       const subjectIds = teacher.subjects?.map(subject => subject.id.toString()) || []
       setSelectedSubjects(subjectIds)
     }
@@ -133,7 +133,7 @@ export default function TeacherProfilePage() {
     try {
       const token = Cookies.get('teacher_token')
       if (!token) {
-        toast.error('يجب تسجيل الدخول أولاً')
+        toast.error('You must log in first')
         router.push('/teacher/login')
         return
       }
@@ -154,10 +154,10 @@ export default function TeacherProfilePage() {
           image: data.message.teacher.image || ''
         })
       } else {
-        toast.error('فشل في تحميل البيانات')
+        toast.error('Failed to load data')
       }
     } catch (err) {
-      toast.error('حدث خطأ في تحميل البيانات')
+      toast.error('An error occurred while loading data')
     } finally {
       setLoading(false)
     }
@@ -291,12 +291,12 @@ export default function TeacherProfilePage() {
 
   const getStageName = (stageId: string) => {
     const stage = allStages.find(s => s.id.toString() === stageId)
-    return stage?.name || `المرحلة ${stageId}`
+    return stage?.name || `Stage ${stageId}`
   }
 
   const getSubjectName = (subjectId: string) => {
     const subject = allSubjects.find(s => s.id.toString() === subjectId)
-    return subject?.name || `المادة ${subjectId}`
+    return subject?.name || `Subject ${subjectId}`
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -306,13 +306,13 @@ export default function TeacherProfilePage() {
     try {
       const token = Cookies.get('teacher_token')
       if (!token) {
-        toast.error('يجب تسجيل الدخول أولاً')
+        toast.error('You must log in first')
         return
       }
 
       const payload = new FormData()
 
-      // 1. إضافة البيانات الأساسية
+      // 1. append basic form data
       Object.entries(formData).forEach(([key, value]) => {
         if (key !== 'password' && key !== 'password_confirmation') {
           if (value !== undefined && value !== null && value !== '') {
@@ -321,32 +321,30 @@ export default function TeacherProfilePage() {
         }
       })
 
-      // 2. إضافة كلمة المرور فقط إذا تم إدخالها
+      // 2. append password only if provided
       if (formData.password && formData.password.trim() !== '') {
         payload.append('password', formData.password)
         payload.append('password_confirmation', formData.password_confirmation)
       }
 
-      // 3. إضافة المراحل - بالطريقة الصحيحة
+      // 3. append stages correctly
       console.log('Selected Stages:', selectedStages)
       console.log('Selected Subjects:', selectedSubjects)
 
-      // **الطريقة الصحيحة**: إضافة كل مرحلة كمفتاح منفصل
       selectedStages.forEach((stageId, index) => {
         payload.append(`stages[${index}]`, stageId)
       })
 
-      // **الطريقة الصحيحة**: إضافة كل مادة كمفتاح منفصل
       selectedSubjects.forEach((subjectId, index) => {
         payload.append(`subjects[${index}]`, subjectId)
       })
 
-      // 4. إضافة الملفات
+      // 4. append files
       if (files.image) {
         payload.append('image', files.image)
       }
 
-      // لوج البيانات اللي بتبعت للـ API
+      // log payload entries
       console.log('=== Sending to API ===')
       for (const [key, value] of payload.entries()) {
         console.log(`${key}:`, value)
@@ -364,12 +362,12 @@ export default function TeacherProfilePage() {
       console.log('API Response:', data)
 
       if (data.status === 200 || data.message?.includes('success') || data.message?.includes('تم')) {
-        toast.success('تم تحديث البيانات بنجاح')
-        // إعادة تحميل البيانات من السيرفر
+        toast.success('Profile updated successfully')
+        // reload data
         fetchTeacherData()
         setFiles({ image: null })
         
-        // إعادة تعيين كلمة المرور
+        // reset passwords
         setFormData(prev => ({
           ...prev,
           password: '',
@@ -386,22 +384,22 @@ export default function TeacherProfilePage() {
             }
           })
         } else {
-          toast.error(data.message || 'فشل في تحديث البيانات')
+          toast.error(data.message || 'Failed to update profile')
         }
       }
     } catch (err) {
       console.error('Update error:', err)
-      toast.error('حدث خطأ أثناء التحديث')
+      toast.error('An error occurred while updating')
     } finally {
       setSaving(false)
     }
   }
 
   const tabs = [
-    { id: 'personal', name: 'البيانات الشخصية', icon: FiUser },
-    { id: 'academic', name: 'البيانات الأكاديمية', icon: FiBook },
-    { id: 'financial', name: 'البيانات المالية', icon: FiDollarSign },
-    { id: 'documents', name: 'المستندات', icon: FiImage }
+    { id: 'personal', name: 'Personal Info', icon: FiUser },
+    { id: 'academic', name: 'Academic Info', icon: FiBook },
+    { id: 'financial', name: 'Financial Info', icon: FiDollarSign },
+    { id: 'documents', name: 'Documents', icon: FiImage }
   ]
 
   if (loading) {
@@ -410,7 +408,7 @@ export default function TeacherProfilePage() {
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
           <div className="text-center">
             <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-gray-600">جاري تحميل البيانات...</p>
+            <p className="text-gray-600">Loading data...</p>
           </div>
         </div>
       </Layout>
@@ -466,8 +464,8 @@ export default function TeacherProfilePage() {
             </div>
             
             <div className="text-right">
-              <div className="text-2xl font-bold text-green-600">{teacher?.total_income || 0} ر.س</div>
-              <div className="text-gray-600">إجمالي الدخل</div>
+              <div className="text-2xl font-bold text-green-600">{teacher?.total_income || 0} SAR</div>
+              <div className="text-gray-600">Total Income</div>
             </div>
           </div>
         </div>
@@ -501,13 +499,13 @@ export default function TeacherProfilePage() {
             {/* Personal Information Tab */}
             {activeTab === 'personal' && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">البيانات الشخصية</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Personal Information</h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                       <FiUser className="mr-2 text-blue-500" />
-                      الاسم الكامل
+                      Full Name
                     </label>
                     <input
                       type="text"
@@ -522,7 +520,7 @@ export default function TeacherProfilePage() {
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                       <FiMail className="mr-2 text-green-500" />
-                      البريد الإلكتروني
+                      Email
                     </label>
                     <input
                       type="email"
@@ -537,7 +535,7 @@ export default function TeacherProfilePage() {
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                       <FiPhone className="mr-2 text-red-500" />
-                      رقم الهاتف
+                      Phone Number
                     </label>
                     <input
                       type="tel"
@@ -549,12 +547,10 @@ export default function TeacherProfilePage() {
                     />
                   </div>
 
-              
-
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                       <FiMapPin className="mr-2 text-teal-500" />
-                      الدولة
+                      Country
                     </label>
                     <select
                       name="country_id"
@@ -563,7 +559,7 @@ export default function TeacherProfilePage() {
                       className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl p-4 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-300"
                       required
                     >
-                      <option value="">اختر الدولة</option>
+                      <option value="">Select country</option>
                       {countries.map(country => (
                         <option key={country.id} value={country.id}>
                           {country.name}
@@ -575,11 +571,11 @@ export default function TeacherProfilePage() {
 
                 {/* Password Section */}
                 <div className="border-t border-gray-200 pt-6 mt-6">
-                  <h3 className="text-xl font-semibold text-gray-800 mb-4">تغيير كلمة المرور</h3>
+                  <h3 className="text-xl font-semibold text-gray-800 mb-4">Change Password</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="group">
                       <label className="block text-sm font-semibold text-gray-700 mb-3">
-                        كلمة المرور الجديدة
+                        New Password
                       </label>
                       <input
                         type="password"
@@ -587,13 +583,13 @@ export default function TeacherProfilePage() {
                         value={formData.password}
                         onChange={handleInputChange}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl p-4 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-300"
-                        placeholder="اتركه فارغاً للحفاظ على كلمة المرور الحالية"
+                        placeholder="Leave blank to keep the current password"
                       />
                     </div>
 
                     <div className="group">
                       <label className="block text-sm font-semibold text-gray-700 mb-3">
-                        تأكيد كلمة المرور
+                        Confirm Password
                       </label>
                       <input
                         type="password"
@@ -601,7 +597,7 @@ export default function TeacherProfilePage() {
                         value={formData.password_confirmation}
                         onChange={handleInputChange}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl p-4 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-300"
-                        placeholder="اتركه فارغاً للحفاظ على كلمة المرور الحالية"
+                        placeholder="Leave blank to keep the current password"
                       />
                     </div>
                   </div>
@@ -612,13 +608,13 @@ export default function TeacherProfilePage() {
             {/* Academic Information Tab */}
             {activeTab === 'academic' && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">البيانات الأكاديمية</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Academic Details</h2>
                 
                 <div className="grid grid-cols-1 gap-6">
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
                       <FiBook className="mr-2 text-blue-500" />
-                      التخصص / نوع المعلم
+                      Specialty / Teacher Type
                     </label>
                     <input
                       type="text"
@@ -626,7 +622,7 @@ export default function TeacherProfilePage() {
                       value={formData.teacher_type}
                       onChange={handleInputChange}
                       className="w-full bg-gray-50 border-2 border-gray-300 rounded-2xl p-4 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-300"
-                      placeholder="مثال: مدرس لغة عربية، مدرس رياضيات، إلخ..."
+                      placeholder="e.g. Arabic teacher, Math teacher, etc..."
                     />
                   </div>
 
@@ -634,10 +630,10 @@ export default function TeacherProfilePage() {
                   <div className="group">
                     <div className="flex justify-between items-center mb-3">
                       <label className="block text-sm font-semibold text-gray-700">
-                        المراحل الدراسية
+                        Grades / Stages
                       </label>
                       <span className="text-sm text-gray-500">
-                        {selectedStages.length} مختارة
+                        {selectedStages.length} selected
                       </span>
                     </div>
                     
@@ -698,10 +694,10 @@ export default function TeacherProfilePage() {
                   <div className="group">
                     <div className="flex justify-between items-center mb-3">
                       <label className="block text-sm font-semibold text-gray-700">
-                        المواد الدراسية
+                        Subjects
                       </label>
                       <span className="text-sm text-gray-500">
-                        {selectedSubjects.length} مختارة
+                        {selectedSubjects.length} selected
                       </span>
                     </div>
                     
@@ -761,12 +757,12 @@ export default function TeacherProfilePage() {
                   {/* Current Data Display */}
                   {teacher && (teacher.stages?.length > 0 || teacher.subjects?.length > 0) && (
                     <div className="border-t border-gray-200 pt-6 mt-6">
-                      <h3 className="text-xl font-semibold text-gray-800 mb-4">البيانات الحالية في النظام</h3>
+                      <h3 className="text-xl font-semibold text-gray-800 mb-4">Current registered data</h3>
                       
                       {teacher.stages?.length > 0 && (
                         <div className="mb-4">
                           <label className="block text-sm font-semibold text-gray-700 mb-3">
-                            المراحل المسجلة:
+                            Registered stages:
                           </label>
                           <div className="flex flex-wrap gap-2">
                             {teacher.stages.map(stage => (
@@ -784,7 +780,7 @@ export default function TeacherProfilePage() {
                       {teacher.subjects?.length > 0 && (
                         <div>
                           <label className="block text-sm font-semibold text-gray-700 mb-3">
-                            المواد المسجلة:
+                            Registered subjects:
                           </label>
                           <div className="flex flex-wrap gap-2">
                             {teacher.subjects.map(subject => (
@@ -807,12 +803,12 @@ export default function TeacherProfilePage() {
             {/* Financial Information Tab */}
             {activeTab === 'financial' && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">البيانات المالية</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Financial Details</h2>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      اسم صاحب الحساب
+                      Account holder name
                     </label>
                     <input
                       type="text"
@@ -825,7 +821,7 @@ export default function TeacherProfilePage() {
 
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      رقم الحساب
+                      Account number
                     </label>
                     <input
                       type="text"
@@ -838,7 +834,7 @@ export default function TeacherProfilePage() {
 
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      رقم IBAN
+                      IBAN
                     </label>
                     <input
                       type="text"
@@ -851,7 +847,7 @@ export default function TeacherProfilePage() {
 
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      رمز SWIFT
+                      SWIFT code
                     </label>
                     <input
                       type="text"
@@ -864,7 +860,7 @@ export default function TeacherProfilePage() {
 
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      اسم الفرع
+                      Branch name
                     </label>
                     <input
                       type="text"
@@ -881,19 +877,19 @@ export default function TeacherProfilePage() {
             {/* Documents Tab */}
             {activeTab === 'documents' && (
               <div className="space-y-6">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">الصورة الشخصية</h2>
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Profile Picture</h2>
                 
                 <div className="max-w-md mx-auto">
                   <div className="group">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
-                      الصورة الشخصية
+                      Profile picture
                     </label>
                     <div className="border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center transition-all duration-300 hover:border-blue-400 bg-gray-50">
                       {filePreviews.image ? (
                         <div className="mb-4">
                           <img 
                             src={filePreviews.image} 
-                            alt="معاينة الصورة الشخصية"
+                            alt="Profile preview"
                             className="w-32 h-32 rounded-xl object-cover mx-auto border-2 border-blue-200"
                           />
                           <button
@@ -902,13 +898,13 @@ export default function TeacherProfilePage() {
                             className="mt-2 bg-red-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition-colors flex items-center gap-1 mx-auto"
                           >
                             <FiTrash2 className="w-4 h-4" />
-                            حذف الصورة
+                            Delete image
                           </button>
                         </div>
                       ) : (
                         <>
                           <FiUpload className="text-gray-400 text-2xl mx-auto mb-3" />
-                          <p className="text-gray-600 mb-2">اسحب وأفلت الصورة هنا أو انقر للاختيار</p>
+                          <p className="text-gray-600 mb-2">Drag & drop image here or click to select</p>
                         </>
                       )}
                       <input
@@ -922,10 +918,10 @@ export default function TeacherProfilePage() {
                         htmlFor="image"
                         className="bg-blue-600 text-white px-4 py-2 rounded-xl cursor-pointer transition-all duration-300 hover:bg-blue-700 inline-block"
                       >
-                        {filePreviews.image ? 'تغيير الصورة' : 'اختيار صورة'}
+                        {filePreviews.image ? 'Change image' : 'Choose image'}
                       </label>
                       {files.image && !filePreviews.image && (
-                        <p className="text-green-600 mt-2">تم اختيار: {files.image.name}</p>
+                        <p className="text-green-600 mt-2">Selected: {files.image.name}</p>
                       )}
                     </div>
                   </div>
@@ -943,12 +939,12 @@ export default function TeacherProfilePage() {
                 {saving ? (
                   <div className="flex items-center gap-2">
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    جاري الحفظ...
+                    Saving...
                   </div>
                 ) : (
                   <>
                     <FiSave className="mr-2" />
-                    حفظ التغييرات
+                    Save changes
                   </>
                 )}
               </button>
