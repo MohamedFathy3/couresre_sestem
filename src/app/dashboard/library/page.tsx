@@ -1,14 +1,14 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
-import { FiPlus, FiDownload, FiFile, FiImage, FiVideo, FiFileText, FiUsers, FiBook } from 'react-icons/fi'
+import { FiPlus, FiDownload, FiFile, FiImage, FiVideo, FiFileText, FiUsers, FiBook, FiBriefcase } from 'react-icons/fi'
 import Layout from '@/components/Layout'
 
 interface LibraryItem {
   id: number
   title: string
   description: string
-  type: 'student' | 'teacher'
+  type: 'student' | 'teacher' | 'job'
   file_path: string
   file_url: string
   thumbnail_path?: string
@@ -20,7 +20,7 @@ interface LibraryItem {
 interface FormData {
   title: string
   description: string
-  type: 'student' | 'teacher'
+  type: 'student' | 'teacher' | 'job'
   file: File | null
 }
 
@@ -55,8 +55,10 @@ const FileIcon = ({ fileType }: { fileType?: string }) => {
 export default function LibraryManagementPage() {
   const [studentItems, setStudentItems] = useState<LibraryItem[]>([])
   const [teacherItems, setTeacherItems] = useState<LibraryItem[]>([])
+  const [jobItems, setJobItems] = useState<LibraryItem[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitClicked, setSubmitClicked] = useState(false)
 
   const [formData, setFormData] = useState<FormData>({
     title: '',
@@ -123,17 +125,47 @@ export default function LibraryManagementPage() {
       }
     } catch (err) {
       console.error('Fetch teacher libraries error:', err)
-      // لا تعرض رسالة خطأ إذا كانت البيانات فارغة (هذا طبيعي)
-      setTeacherItems([]) // ببساطة ضع مصفوفة فارغة
+      setTeacherItems([])
+    }
+  }
+
+  // Fetch job libraries
+  const fetchJobLibraries = async () => {
+    try {
+      const res = await fetch(`${API_URL}/job-libraries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filters: {},
+          orderBy: 'created_at',
+          orderByDirection: 'desc',
+          perPage: 100,
+          paginate: true
+        })
+      })
+      const data = await res.json()
+      
+      if (data.data && Array.isArray(data.data)) {
+        setJobItems(data.data)
+      } else if (Array.isArray(data)) {
+        setJobItems(data)
+      } else {
+        console.log('Job libraries response:', data)
+        setJobItems([])
+      }
+    } catch (err) {
+      console.error('Fetch job libraries error:', err)
+      toast.error('Error loading job libraries')
     }
   }
 
   useEffect(() => {
     fetchStudentLibraries()
     fetchTeacherLibraries()
+    fetchJobLibraries()
   }, [])
 
-  // Create Library Item - استخدم ال endpoint الصحيح
+  // Create Library Item
   const createLibraryItem = async (payload: FormData): Promise<boolean> => {
     try {
       const formPayload = new FormData()
@@ -144,7 +176,6 @@ export default function LibraryManagementPage() {
         formPayload.append('file', payload.file)
       }
 
-      // استخدم /api/library وليس /api/libraries
       const res = await fetch(`${API_URL}/libraries`, {
         method: 'POST',
         body: formPayload
@@ -152,17 +183,14 @@ export default function LibraryManagementPage() {
       
       const data = await res.json()
       
-      // تحقق من ال response بناءً على الهيكل الذي أرسلته
       if (res.status === 201 || data.message === 'File uploaded successfully') {
         return true
       } else {
-        toast.error(data.message || 'Failed to add library item')
-        return false
+        throw new Error(data.message || 'Failed to add library item')
       }
     } catch (err) {
       console.error('Create library error:', err)
-      toast.error('Error adding library item')
-      return false
+      throw err
     }
   }
 
@@ -183,69 +211,114 @@ export default function LibraryManagementPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    const newFormData = { ...formData, [name]: value }
+    
+    // إذا تم تغيير النوع إلى job وإذا كان هناك ملف محدد، قم بإزالة الملف
+    if (name === 'type' && value === 'job' && formData.file) {
+      newFormData.file = null
+    }
+    
+    setFormData(newFormData)
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return
     const file = e.target.files[0]
+    
+    // التحقق من نوع الملف المسموح به
+    const allowedTypes = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+      'video/mp4', 'video/avi', 'video/mov', 'video/wmv',
+      'application/pdf', 
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ]
+    
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('File type not supported. Please upload images, videos, PDF, or Word documents.')
+      return
+    }
+    
     setFormData(prev => ({ ...prev, file }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // منع الضغط المتعدد على الزر
+    if (isSubmitting || submitClicked) {
+      toast.warning('Please wait, submission is in progress...')
+      return
+    }
+    
     setIsSubmitting(true)
+    setSubmitClicked(true)
     
-    // Validation
-    if (!formData.title.trim()) {
-      toast.error('Title is required')
-      setIsSubmitting(false)
-      return
-    }
-    if (!formData.description.trim()) {
-      toast.error('Description is required')
-      setIsSubmitting(false)
-      return
-    }
-    if (!formData.file) {
-      toast.error('Please select a file')
-      setIsSubmitting(false)
-      return
-    }
+    try {
+      // Validation
+      if (!formData.title.trim()) {
+        throw new Error('Title is required')
+      }
+      if (!formData.description.trim()) {
+        throw new Error('Description is required')
+      }
+      
+      // الملف إجباري فقط لـ student و teacher، اختياري لـ job
+      if (formData.type !== 'job' && !formData.file) {
+        throw new Error('Please select a file')
+      }
 
-    const success = await createLibraryItem(formData)
-
-    setIsSubmitting(false)
-    
-    if (success) {
-      toast.success('Library item added successfully!')
-      // Refresh both libraries after adding
-      await fetchStudentLibraries()
-      await fetchTeacherLibraries()
-      // إغلاق المودال بعد الإضافة الناجحة
-      closeModal()
+      const success = await createLibraryItem(formData)
+      
+      if (success) {
+        toast.success('Library item added successfully!')
+        // Refresh all libraries after adding
+        await Promise.all([
+          fetchStudentLibraries(),
+          fetchTeacherLibraries(),
+          fetchJobLibraries()
+        ])
+        closeModal()
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Error adding library item'
+      toast.error(errorMessage)
+      console.error('Submit error:', err)
+    } finally {
+      // إعادة تفعيل الزر بعد ثانيتين لمنع الضغط المتعدد
+      setTimeout(() => {
+        setIsSubmitting(false)
+        setSubmitClicked(false)
+      }, 2000)
     }
   }
 
   const downloadFile = (fileUrl: string, fileName: string) => {
-    const link = document.createElement('a')
-    link.href = fileUrl
-    link.download = fileName
-    link.target = '_blank'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    try {
+      const link = document.createElement('a')
+      link.href = fileUrl
+      link.download = fileName
+      link.target = '_blank'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (err) {
+      toast.error('Error downloading file')
+      console.error('Download error:', err)
+    }
   }
 
   // Get latest 3 items for preview
   const latestStudentItems = studentItems.slice(0, 3)
   const latestTeacherItems = teacherItems.slice(0, 3)
+  const latestJobItems = jobItems.slice(0, 3)
 
   const getFileType = (filePath: string) => {
     const extension = filePath.split('.').pop()?.toLowerCase()
     if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension || '')) return 'image'
     if (['mp4', 'avi', 'mov', 'wmv'].includes(extension || '')) return 'video'
     if (['pdf'].includes(extension || '')) return 'pdf'
+    if (['doc', 'docx'].includes(extension || '')) return 'document'
     return 'file'
   }
 
@@ -266,8 +339,9 @@ export default function LibraryManagementPage() {
               <p className="text-gray-600">
                 Free resources Items: <span className="font-semibold text-green-600">{studentItems.length}</span>
                 {' • '}
-                National identity
- Items: <span className="font-semibold text-blue-600">{teacherItems.length}</span>
+                National identity Items: <span className="font-semibold text-blue-600">{teacherItems.length}</span>
+                {' • '}
+                Job Items: <span className="font-semibold text-purple-600">{jobItems.length}</span>
               </p>
             </div>
             
@@ -289,7 +363,7 @@ export default function LibraryManagementPage() {
                 <FiUsers className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Free resources </h2>
+                <h2 className="text-xl font-bold text-gray-900">Free resources</h2>
                 <p className="text-gray-600">Latest resources for Free</p>
               </div>
             </div>
@@ -309,7 +383,7 @@ export default function LibraryManagementPage() {
                       <div className="flex items-start justify-between mb-3">
                         <FileIcon fileType={fileType} />
                         <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">
-                          resource
+                          Free
                         </span>
                       </div>
                       <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -321,7 +395,7 @@ export default function LibraryManagementPage() {
                       <div className="flex items-center justify-between">
                         <button
                           onClick={() => downloadFile(item.file_url, item.title)}
-                          className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm"
+                          className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm transition-colors"
                         >
                           <FiDownload size={14} />
                           Download
@@ -341,18 +415,15 @@ export default function LibraryManagementPage() {
                 <FiBook className="w-6 h-6 text-blue-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">National identity
-</h2>
-                <p className="text-gray-600">Latest resources for National identity
-</p>
+                <h2 className="text-xl font-bold text-gray-900">National identity</h2>
+                <p className="text-gray-600">Latest resources for National identity</p>
               </div>
             </div>
 
             {latestTeacherItems.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
                 <FiBook className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                <p>No National identity
- library items yet</p>
+                <p>No National identity library items yet</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -365,7 +436,6 @@ export default function LibraryManagementPage() {
                         <FileIcon fileType={fileType} />
                         <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium">
                           National identity
-
                         </span>
                       </div>
                       <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
@@ -377,7 +447,7 @@ export default function LibraryManagementPage() {
                       <div className="flex items-center justify-between">
                         <button
                           onClick={() => downloadFile(item.file_url, item.title)}
-                          className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm"
+                          className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm transition-colors"
                         >
                           <FiDownload size={14} />
                           Download
@@ -389,9 +459,71 @@ export default function LibraryManagementPage() {
               </div>
             )}
           </div>
+
+          {/* Job Libraries */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <FiBriefcase className="w-6 h-6 text-purple-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Job Resources</h2>
+                <p className="text-gray-600">Latest resources for Job Seekers</p>
+              </div>
+            </div>
+
+            {latestJobItems.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <FiBriefcase className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>No job library items yet</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {latestJobItems.map((item) => {
+                  const fileType = item.file_path ? getFileType(item.file_path) : null
+                  
+                  return (
+                    <div key={item.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <div className="flex items-start justify-between mb-3">
+                        {fileType ? (
+                          <FileIcon fileType={fileType} />
+                        ) : (
+                          <div className="w-6 h-6 text-gray-400 flex items-center justify-center">
+                            <span className="text-xs font-bold">📄</span>
+                          </div>
+                        )}
+                        <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full font-medium">
+                          Job
+                        </span>
+                      </div>
+                      <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                        {item.description}
+                      </p>
+                      <div className="flex items-center justify-between">
+                        {item.file_url ? (
+                          <button
+                            onClick={() => downloadFile(item.file_url, item.title)}
+                            className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm transition-colors"
+                          >
+                            <FiDownload size={14} />
+                            Download
+                          </button>
+                        ) : (
+                          <span className="text-sm text-gray-500">No file attached</span>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Modal - فقط للإضافة */}
+        {/* Modal - Add New Item */}
         <Modal 
           isOpen={isModalOpen} 
           onClose={closeModal}
@@ -409,6 +541,7 @@ export default function LibraryManagementPage() {
                 placeholder="Enter item title..."
                 className="w-full border border-gray-300 text-gray-800 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                 required
+                disabled={isSubmitting}
               />
             </div>
 
@@ -423,10 +556,11 @@ export default function LibraryManagementPage() {
                 rows={4}
                 className="w-full border border-gray-300 text-gray-800 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 resize-none"
                 required
+                disabled={isSubmitting}
               />
             </div>
 
-            {/* Type - اختيار النوع */}
+            {/* Type - Select Audience */}
             <div>
               <label className="block text-gray-700 mb-2 font-medium">Select Audience *</label>
               <select
@@ -435,43 +569,68 @@ export default function LibraryManagementPage() {
                 onChange={handleInputChange}
                 className="w-full border border-gray-300 text-gray-800 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300"
                 required
+                disabled={isSubmitting}
               >
                 <option value="student">For Free resources</option>
                 <option value="teacher">For National identity</option>
+                <option value="job">For Job Resources</option>
               </select>
               <p className="text-sm text-gray-500 mt-1">
                 {formData.type === 'student' 
-                  ? 'This item will be shown in free resources section' 
-                  : 'This item will be shown in national identity section'
+                  ? 'This item will be shown in free resources section (File is required)' 
+                  : formData.type === 'teacher'
+                  ? 'This item will be shown in national identity section (File is required)'
+                  : 'This item will be shown in job resources section (File is optional)'
                 }
               </p>
             </div>
 
             {/* File Upload */}
             <div>
-              <label className="block text-gray-700 mb-2 font-medium">File *</label>
+              <label className="block text-gray-700 mb-2 font-medium">
+                File {formData.type !== 'job' ? '*' : '(Optional)'}
+              </label>
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center transition-all duration-300 hover:border-blue-400">
                 <FiFile className="w-8 h-8 text-gray-400 mx-auto mb-3" />
-                <p className="text-gray-600 mb-2">Choose a file to upload</p>
-                <label className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg cursor-pointer transition-colors">
+                <p className="text-gray-600 mb-2">
+                  {formData.type === 'job' 
+                    ? 'Choose a file to upload (Optional)' 
+                    : 'Choose a file to upload'
+                  }
+                </p>
+                <label className={`inline-flex items-center gap-2 text-white px-4 py-2 rounded-lg cursor-pointer transition-colors ${isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}>
                   <FiPlus />
                   <span>Choose File</span>
                   <input
                     type="file"
                     onChange={handleFileChange}
                     className="hidden"
-                    required
+                    required={formData.type !== 'job'}
+                    disabled={isSubmitting}
                   />
                 </label>
-                <p className="text-gray-500 text-sm mt-3">Supports: Images, Videos, PDF, Documents</p>
+                <p className="text-gray-500 text-sm mt-3">Supports: Images, Videos, PDF, Word Documents</p>
+                {formData.type === 'job' && (
+                  <p className="text-gray-400 text-xs mt-2">File is optional for job resources</p>
+                )}
               </div>
               
               {/* Show selected file name */}
               {formData.file && (
                 <div className="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                  <div className="flex items-center gap-2">
-                    <FileIcon fileType={formData.file.type} />
-                    <span className="text-sm text-gray-700">{formData.file.name}</span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <FileIcon fileType={formData.file.type} />
+                      <span className="text-sm text-gray-700">{formData.file.name}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, file: null }))}
+                      className="text-red-500 hover:text-red-700 text-sm"
+                      disabled={isSubmitting}
+                    >
+                      Remove
+                    </button>
                   </div>
                 </div>
               )}
@@ -489,13 +648,20 @@ export default function LibraryManagementPage() {
               </button>
               <button 
                 type="submit" 
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`flex-1 text-white px-4 py-3 rounded-lg transition-all duration-300 font-medium ${isSubmitting 
+                  ? 'bg-blue-400 cursor-not-allowed' 
+                  : 'bg-blue-600 hover:bg-blue-700 hover:scale-[1.02] active:scale-95'
+                }`}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <div className="flex items-center justify-center gap-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Adding...
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Adding...</span>
+                  </div>
+                ) : submitClicked ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="animate-pulse">Processing...</div>
                   </div>
                 ) : (
                   'Add Item'

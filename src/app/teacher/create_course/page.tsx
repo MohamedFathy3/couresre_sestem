@@ -404,7 +404,7 @@ export default function AddCoursePage() {
 
             {/* Lesson Type & Capacity */}
             <div className="space-y-6">
-              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">Lesson Settings</h2>
+              <h2 className="text-xl font-semibold text-gray-800 border-r-4 border-purple-500 pr-3">Lesson</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>

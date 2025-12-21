@@ -261,7 +261,7 @@ export default function StagesManagementPage() {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ 
-        filters:{}, 
+        filters:{active:true}, 
         orderBy:'name', 
         orderByDirection:'asc', 
         perPage:100, 
