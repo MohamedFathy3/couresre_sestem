@@ -47,12 +47,11 @@ export default function TeachersPage() {
           filters: {
             name: filterParams.name,
             email: filterParams.email,
-            phone: filterParams.phone,
             active: filterParams.active
           },
           orderBy: filterParams.orderBy,
           orderByDirection: filterParams.orderByDirection,
-          perPage: 10,
+          perPage: 100,
           paginate: true,
           delete: false,
           page

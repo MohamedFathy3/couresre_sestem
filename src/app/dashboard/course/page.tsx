@@ -310,9 +310,9 @@ export default function CoursesPage() {
           <div className="container mx-auto px-6 py-8">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">Courses Management</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mb-2">Lessons Management</h1>
                 <p className="text-gray-600">
-                  Showing {coursesData.data.length} of {coursesData.total} courses
+                  Showing {coursesData.data.length} of {coursesData.total} lessons
                 </p>
               </div>
               
@@ -320,7 +320,7 @@ export default function CoursesPage() {
                 <FiSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search courses, teachers, or subjects..."
+                  placeholder="Search lessons, teachers, or subjects..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="bg-white border border-gray-300 text-gray-900 p-3 rounded-xl pl-10 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 w-80"
@@ -338,12 +338,12 @@ export default function CoursesPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Course</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Lesson</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Teacher</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Subject</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Level</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Price</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Subscribers</th>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Buyers</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Views</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Status</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
@@ -388,7 +388,6 @@ export default function CoursesPage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center text-gray-900 font-semibold">
-                          <FiDollarSign className="ml-1 text-yellow-600" />
                           {course.price}
                         </div>
                       </td>

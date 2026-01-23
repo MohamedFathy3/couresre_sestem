@@ -29,6 +29,14 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
       document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [])
+const handleDownloadLessonGuide = () => {
+  const link = document.createElement('a')
+  link.href = '/How to create a lesson.rar'
+  link.download = 'How to create a lesson.rar'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
 
   const handleLogout = () => {
     logout()
@@ -94,7 +102,14 @@ export default function Navbar({ toggleSidebar }: { toggleSidebar: () => void })
             <span className="text-sm font-medium">View Website</span>
             <ExternalLink className="h-3 w-3" />
           </button>
-
+ <button
+  onClick={handleDownloadLessonGuide}
+  className="hidden md:flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white px-4 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
+>
+  <Eye className="h-4 w-4" />
+  <span className="text-sm font-medium">How to create a lesson.downlaod  </span>
+  <ExternalLink className="h-3 w-3" />
+</button>
           {/* Notifications */}
 
 

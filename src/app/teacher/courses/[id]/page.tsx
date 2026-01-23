@@ -421,7 +421,7 @@ const ensureHttps = (url: string): string => {
           {/* Main Content - 3/4 width */}
           <div className="xl:col-span-3 space-y-8">
             {/* What You'll Learn */}
-            <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
+            {/* <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
               <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-800">
                 <FiArrowRight className="ml-2 text-green-500" />
                 What You&lsquo;ll Learn in This Course
@@ -438,7 +438,7 @@ const ensureHttps = (url: string): string => {
                   </div>
                 ))}
               </div>
-            </div>
+            </div> */}
 
             {/* Course Content */}
             <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">

@@ -2,27 +2,47 @@
 import React, { useState, useEffect } from 'react'
 import { Switch } from '@headlessui/react'
 import { ToastContainer, toast } from 'react-toastify'
-import { FiPlus, FiEdit, FiTrash2, FiX, FiChevronUp, FiChevronDown, FiSearch, FiImage, FiFilter, FiRefreshCw, FiEye } from 'react-icons/fi'
+import { FiPlus, FiEdit, FiTrash2, FiX, FiChevronUp, FiChevronDown, FiSearch, FiImage, FiFilter, FiRefreshCw, FiEye, FiCheck } from 'react-icons/fi'
 import Layout from '@/components/Layout'
 
 type Subject = {
   id: number
   name: string
-  stage_id: number
-  stage: {id:number, name: string, postion: number}
-  stage_name?: string
-  position?: number
+  postion: number | null
   active: boolean
-  image?: string
+  image?: string | null
+  stages: { // تغيير من stage_ids إلى stages
+    id: number
+    name: string
+    postion: number | null
+    active: boolean
+    image?: string | null
+    country: {
+      id: number
+      name: string
+      key: string
+      code: string
+      active: boolean
+      image: string
+    }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    curriculum: any
+  }[]
 }
 
-type Stage = { id: number, name: string }
+type Stage = {  
+  id: number, 
+  name: string,
+  country: {
+    name: string
+  }
+}
 
 const Modal = ({ isOpen, onClose, children, title }: { isOpen: boolean, onClose: () => void, children: React.ReactNode, title: string }) => {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-scaleIn">
+    <div className="fixed inset-0  bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-7xl max-h-[90vh] overflow-y-auto animate-scaleIn">
         <div className="sticky top-0 bg-white z-10 p-6 border-b border-gray-200 flex justify-between items-center rounded-t-2xl">
           <h2 className="text-2xl font-bold text-gray-800">{title}</h2>
           <button
@@ -34,6 +54,175 @@ const Modal = ({ isOpen, onClose, children, title }: { isOpen: boolean, onClose:
         </div>
         <div className="p-6">{children}</div>
       </div>
+    </div>
+  )
+}
+
+// Multi Stage Select Component
+const MultiStageSelect = ({ 
+  stages, 
+  selectedStageIds, 
+  onChange 
+}: { 
+  stages: Stage[]
+  selectedStageIds: number[]
+  onChange: (stageIds: number[]) => void
+}) => {
+  const [search, setSearch] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
+
+  const filteredStages = stages.filter(stage =>
+    stage.name.toLowerCase().includes(search.toLowerCase()) ||
+    stage.country.name.toLowerCase().includes(search.toLowerCase())
+  )
+
+  const toggleStage = (stageId: number) => {
+    if (selectedStageIds.includes(stageId)) {
+      onChange(selectedStageIds.filter(id => id !== stageId))
+    } else {
+      onChange([...selectedStageIds, stageId])
+    }
+  }
+
+  const selectAll = () => {
+    onChange(stages.map(stage => stage.id))
+  }
+
+  const clearAll = () => {
+    onChange([])
+  }
+
+  return (
+    <div className="relative">
+      <div className="flex flex-col gap-2">
+        <label className="block text-gray-800 mb-1 text-sm font-medium">Select Multiple Stages *</label>
+        <div className="relative">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setIsOpen(true)
+            }}
+            onClick={() => setIsOpen(!isOpen)}
+            placeholder={`${selectedStageIds.length} stage(s) selected`}
+            className="w-full bg-white border-2 border-gray-300 text-gray-800 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 placeholder-gray-500 shadow-sm"
+          />
+          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+            <div className="text-xs bg-blue-600 text-white rounded-full px-2 py-1 font-bold">
+              {selectedStageIds.length}
+            </div>
+          </div>
+        </div>
+        
+        {isOpen && (
+          <>
+            <div 
+              className="fixed inset-0 z-40" 
+              onClick={() => setIsOpen(false)}
+            />
+            <div className="absolute z-50 bg-white border-2 border-gray-200 rounded-xl mt-1 max-h-120 overflow-y-auto w-full shadow-2xl animate-fadeIn">
+              {/* Header */}
+              <div className="sticky top-0 bg-white p-3 border-b border-gray-200">
+                <div className="flex justify-between items-center mb-2">
+                  <div className="text-sm font-medium text-gray-700">Select Stages</div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={selectAll}
+                      className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                    >
+                      Select All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded hover:bg-gray-200 transition-colors"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search stages or countries..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              {/* Stages List */}
+              <div className="p-2">
+                {filteredStages.length > 0 ? (
+                  filteredStages.map(stage => (
+                    <div
+                      key={stage.id}
+                      onClick={() => toggleStage(stage.id)}
+                      className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-200 ${
+                        selectedStageIds.includes(stage.id)
+                          ? 'bg-blue-50 border border-blue-200'
+                          : 'hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${
+                        selectedStageIds.includes(stage.id)
+                          ? 'bg-blue-600 border-blue-600'
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedStageIds.includes(stage.id) && (
+                          <FiCheck className="text-white w-3 h-3" />
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <div className="font-medium text-gray-800">
+                          {stage.name}
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          Country: {stage.country?.name || 'N/A'}
+                        </div>
+                      </div>
+                      <span className="text-xs text-gray-500">
+                        ID: {stage.id}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-3 text-gray-500 text-center">
+                    No stages found
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Selected Stages Preview */}
+      {selectedStageIds.length > 0 && (
+        <div className="mt-3">
+          <div className="flex flex-wrap gap-2">
+            {selectedStageIds.map(stageId => {
+              const stage = stages.find(s => s.id === stageId)
+              return stage ? (
+                <div
+                  key={stageId}
+                  className="inline-flex items-center gap-1 bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-sm font-medium"
+                >
+                  <span>{stage.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleStage(stageId)}
+                    className="text-blue-700 hover:text-blue-900 ml-1"
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : null
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -90,7 +279,7 @@ export default function SubjectsPage() {
   const [editingSubject, setEditingSubject] = useState<Subject|null>(null)
   const [formData, setFormData] = useState({
     name: '',
-    stage_id: '',
+    stage_ids: [] as number[],
     position: '1',
     active: '1',
     image: null as File|null
@@ -108,8 +297,8 @@ export default function SubjectsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          filters: {},
-          orderBy: "id",
+          filters: {active: true},
+          orderBy: "name",
           orderByDirection: "asc",
           perPage: 300,
           paginate: true,
@@ -143,6 +332,7 @@ export default function SubjectsPage() {
         })
       })
       const data = await res.json()
+      console.log('Subjects data:', data) // Debug log
       if (data.status === 200) {
         setSubjects(data.data || [])
       } else {
@@ -193,7 +383,7 @@ export default function SubjectsPage() {
         return true
       } else {
         if (data.errors) {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
           Object.values(data.errors).forEach((arr: any) => 
             arr.forEach((e: string) => toast.error(e))
           )
@@ -298,7 +488,7 @@ export default function SubjectsPage() {
     setEditingSubject(null)
     setFormData({ 
       name: '', 
-      stage_id: '', 
+      stage_ids: [],
       position: '1', 
       active: '1', 
       image: null 
@@ -311,15 +501,20 @@ export default function SubjectsPage() {
     setEditingSubject(subject)
     setFormData({
       name: subject.name || '',
-      stage_id: subject.stage.id?.toString(),
-      position: subject.position?.toString() || subject.stage?.postion?.toString() || '1',
+      stage_ids: subject.stages?.map(stage => stage.id) || [], // أخذ IDs من stages
+      position: subject.postion?.toString() || '1',
       active: subject.active ? '1' : '0',
       image: null
     })
-    setImagePreview(subject.image ? 
-      (subject.image.startsWith('http') ? subject.image : `${API_URL}/${subject.image}`) 
-      : null
-    )
+    // معالجة الصورة
+    if (subject.image) {
+      const imageUrl = subject.image.startsWith('http') 
+        ? subject.image 
+        : `${API_URL}/storage/${subject.image.replace(/^storage\//, '')}`
+      setImagePreview(imageUrl)
+    } else {
+      setImagePreview(null)
+    }
     setIsModalOpen(true)
   }
 
@@ -333,17 +528,17 @@ export default function SubjectsPage() {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
-
+  // إصلاح handleFileChange
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return
     const file = e.target.files[0]
     setFormData(prev => ({ ...prev, image: file }))
+    
+    // إنشاء preview للصورة
     const reader = new FileReader()
-    reader.onloadend = () => setImagePreview(reader.result as string)
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string)
+    }
     reader.readAsDataURL(file)
   }
 
@@ -357,18 +552,27 @@ export default function SubjectsPage() {
       setIsSubmitting(false)
       return 
     }
-    if (!formData.stage_id) { 
-      toast.error('Please select a stage')
+    
+    if (formData.stage_ids.length === 0) { 
+      toast.error('Please select at least one stage')
       setIsSubmitting(false)
       return 
     }
 
     const payload = new FormData()
     payload.append('name', formData.name)
-    payload.append('stage_id', formData.stage_id)
-    payload.append('position', formData.position)
+    
+    // إضافة stage_ids كمصفوفة
+    formData.stage_ids.forEach((stageId, index) => {
+      payload.append(`stage_ids[${index}]`, stageId.toString())
+    })
+    
+    payload.append('postion', formData.position)
     payload.append('active', formData.active)
-    if (formData.image) payload.append('image', formData.image)
+    
+    if (formData.image) {
+      payload.append('image', formData.image)
+    }
 
     let success = false
     
@@ -392,7 +596,7 @@ export default function SubjectsPage() {
   // Filtering and Sorting
   const filteredSubjects = subjects.filter(s =>
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (s.stage?.name?.toLowerCase().includes(searchTerm.toLowerCase()) || '')
+    (s.stages?.some(stage => stage.name.toLowerCase().includes(searchTerm.toLowerCase())) || false)
   )
   
   const nameFilteredSubjects = nameFilter 
@@ -404,9 +608,9 @@ export default function SubjectsPage() {
     : filteredSubjects
   
   const sortedSubjects = [...nameFilteredSubjects].sort((a,b)=>{
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const aVal = (a[sortField] as any) ?? ''
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const bVal = (b[sortField] as any) ?? ''
     const aStr = typeof aVal==='string'?aVal.toLowerCase():aVal
     const bStr = typeof bVal==='string'?bVal.toLowerCase():bVal
@@ -569,22 +773,16 @@ export default function SubjectsPage() {
                       {renderSortIcon('name')}
                     </div>
                   </th>
-                  <th 
-                    onClick={() => handleSort('stage_name')} 
-                    className="cursor-pointer px-8 py-6 text-left font-bold text-gray-700 uppercase tracking-wider group transition-all duration-300 hover:bg-blue-50"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span>Stage</span>
-                      {renderSortIcon('stage_name')}
-                    </div>
+                  <th className="px-8 py-6 text-left font-bold text-gray-700 uppercase tracking-wider">
+                    Stages
                   </th>
                   <th 
-                    onClick={() => handleSort('position')} 
+                    onClick={() => handleSort('postion')} 
                     className="cursor-pointer px-8 py-6 text-left font-bold text-gray-700 uppercase tracking-wider group transition-all duration-300 hover:bg-blue-50"
                   >
                     <div className="flex items-center gap-2">
                       <span>Position</span>
-                      {renderSortIcon('position')}
+                      {renderSortIcon('postion')}
                     </div>
                   </th>
                   <th className="px-8 py-6 text-left font-bold text-gray-700 uppercase tracking-wider">Status</th>
@@ -611,25 +809,64 @@ export default function SubjectsPage() {
                     >
                       <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
-                        
+                          {subject.image && (
+                            <div className="relative">
+                              <img 
+                                src={subject.image.startsWith('http') 
+                                  ? subject.image 
+                                  : `${API_URL}/storage/${subject.image.replace(/^storage\//, '')}`
+                                } 
+                                alt={subject.name}
+                                className="w-16 h-16 object-cover rounded-xl border-2 border-gray-200 shadow-sm"
+                                onError={(e) => {
+                                  const target = e.target as HTMLImageElement;
+                                  target.style.display = 'none';
+                                  target.nextElementSibling?.classList.remove('hidden');
+                                }}
+                              />
+                              <div className="hidden w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                                <FiImage className="text-gray-400" size={24} />
+                              </div>
+                            </div>
+                          )}
                           <div>
                             <div className="font-semibold text-gray-800 text-lg group-hover:text-blue-600 transition-colors duration-300">
                               {subject.name}
                             </div>
-                            {subject.position && (
-                              <div className="text-sm text-gray-500 mt-1">Position: {subject.position}</div>
+                            {subject.postion && (
+                              <div className="text-sm text-gray-500 mt-1">Position: {subject.postion}</div>
                             )}
                           </div>
                         </div>
                       </td>
                       <td className="px-8 py-6">
-                        <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-blue-100 text-blue-700 border border-blue-200">
-                          {subject.stage?.name || '-'}
-                        </span>
-                      </td>
+  <div className="flex items-center gap-2">
+    {subject.stages && subject.stages.length > 0 ? (
+      <div className="relative group">
+        <div className="flex flex-wrap gap-2 overflow-x-auto">
+          {subject.stages.slice(0, 3).map((stage, idx) => (
+            <span 
+              key={stage.id} 
+              className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-blue-50 text-blue-700 border border-blue-100 hover:bg-blue-100 transition-colors whitespace-nowrap"
+            >
+              {stage.name}
+            </span>
+          ))}
+          
+          
+        </div>
+
+        {/* Dropdown for all stages */}
+    
+      </div>
+    ) : (
+      <span className="text-gray-400 italic text-sm">No stages assigned</span>
+    )}
+  </div>
+</td>
                       <td className="px-8 py-6">
                         <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold text-lg shadow-lg">
-                          {subject.position || subject.stage?.postion || '0'}
+                          {subject.postion || '0'}
                         </span>
                       </td>
                       <td className="px-8 py-6">
@@ -675,7 +912,6 @@ export default function SubjectsPage() {
             </table>
           </div>
         </div>
-
         {/* Modal */}
         <Modal 
           isOpen={isModalOpen} 
@@ -684,6 +920,14 @@ export default function SubjectsPage() {
         >
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Subject Name */}
+
+              <div className="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 transition-all duration-300 hover:border-blue-200">
+              <MultiStageSelect
+                stages={stages}
+                selectedStageIds={formData.stage_ids}
+                onChange={(stageIds) => setFormData(prev => ({ ...prev, stage_ids: stageIds }))}
+              />
+            </div>
             <div className="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 transition-all duration-300 hover:border-blue-200">
               <label className="block text-gray-800 mb-3 text-lg font-semibold">Subject Name *</label>
               <input
@@ -697,31 +941,8 @@ export default function SubjectsPage() {
               />
             </div>
 
-            {/* Stage */}
-            <div className="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 transition-all duration-300 hover:border-blue-200">
-              <label className="block text-gray-800 mb-3 text-lg font-semibold">Stage *</label>
-              <div className="relative">
-                <select
-                  name="stage_id"
-                  value={formData.stage_id}
-                  onChange={handleSelectChange}
-                  className="bg-white border-2 border-gray-300 text-gray-800 p-4 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full transition-all duration-300 appearance-none cursor-pointer shadow-sm pr-12 hover:border-blue-400"
-                  required
-                >
-                  <option value="" className="text-gray-500">Select stage...</option>
-                  {stages.map(stage => (
-                    <option key={stage.id} value={stage.id}>
-                      {stage.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
+            {/* Multiple Stages Select */}
+          
 
             {/* Position */}
             <div className="bg-blue-50 p-6 rounded-2xl border-2 border-blue-100 transition-all duration-300 hover:border-blue-200">

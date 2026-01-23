@@ -40,7 +40,7 @@ export default function Sidebar({
 
     { name: 'Subject', icon: BookOpen, href: '/dashboard/subject' },
     { name: 'Curriculum', icon: BookOpen, href: '/dashboard/curriculum' },
-    { name: 'Course', icon: BookOpen, href: '/dashboard/course' },
+    { name: 'lessons', icon: BookOpen, href: '/dashboard/course' },
     // { name: 'Withdraw money', icon: DollarSign, href: '/dashboard/money' },
     // { name: 'chat', icon: MessageCircle, href: '/dashboard/sendchat' },
     { name: 'resources', icon: Library, href: '/dashboard/library' },

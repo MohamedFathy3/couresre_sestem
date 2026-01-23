@@ -1,15 +1,21 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
-import { FiPlus, FiEdit, FiTrash2, FiX, FiChevronUp, FiChevronDown, FiSearch, FiFilter, FiRefreshCw } from 'react-icons/fi'
+import { FiPlus, FiEdit, FiTrash2, FiX, FiChevronUp, FiChevronDown, FiSearch, FiFilter, FiRefreshCw, FiBookOpen, FiCheck } from 'react-icons/fi'
 import Layout from '@/components/Layout'
 
 const API_URL = '/api';
 
 export interface Stage {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  curriculas: any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  curricula: any
+  curriculum_ids: never[]
   id: number
   name: string
   country: {id:number, name:string, image?: string} | null
+  curriculums: Curriculum[]  // تغيير من curriculum إلى curriculums (مصفوفة)
   active: boolean
   image: string
   postion: number | null
@@ -19,6 +25,14 @@ export interface Stage {
   deleted: boolean
 }
 
+type Curriculum = {
+  id: number
+  name: string
+  active: boolean
+  image?: string
+  created_at: string
+  updated_at: string
+}
 interface Field {
   key: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,12 +41,187 @@ interface Field {
   enabled: boolean
 }
 
+
+// --- Multi Curriculum Select Component ---
+interface MultiCurriculumSelectProps {
+  selectedCurriculums: Curriculum[]
+  onChange: (curriculums: Curriculum[]) => void
+  curriculums: Curriculum[]
+}
+
+const MultiCurriculumSelect: React.FC<MultiCurriculumSelectProps> = ({ 
+  selectedCurriculums, 
+  onChange, 
+  curriculums 
+}) => {
+  const [search, setSearch] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const filtered = curriculums.filter(c => 
+    c.name.toLowerCase().includes(search.toLowerCase())
+  )
+
+  const toggleCurriculum = (curriculum: Curriculum) => {
+    const isSelected = selectedCurriculums.some(c => c.id === curriculum.id)
+    
+    if (isSelected) {
+      onChange(selectedCurriculums.filter(c => c.id !== curriculum.id))
+    } else {
+      onChange([...selectedCurriculums, curriculum])
+    }
+  }
+
+  const selectAll = () => {
+    onChange([...curriculums])
+  }
+
+  const clearAll = () => {
+    onChange([])
+  }
+
+  return (
+    <div className="relative w-full">
+      <div className="relative">
+        <input
+          type="text"
+          value={search}
+          placeholder={`${selectedCurriculums.length} curriculum(s) selected`}
+          onClick={() => setOpen(prev => !prev)}
+          onChange={e => {
+            setSearch(e.target.value)
+            setOpen(true)
+          }}
+          onFocus={() => setOpen(true)}
+          className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 bg-white text-gray-800 pr-12"
+        />
+        <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+          <div className="text-xs bg-blue-600 text-white rounded-full px-2 py-1 font-bold">
+            {selectedCurriculums.length}
+          </div>
+        </div>
+      </div>
+      
+      {open && (
+        <>
+          <div 
+            className="fixed inset-0 z-40" 
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute z-50 bg-white border border-gray-200 rounded-xl mt-2 max-h-140 overflow-y-auto w-full shadow-2xl animate-fadeIn">
+            {/* Header */}
+            <div className="sticky top-0 bg-white p-3 border-b border-gray-200">
+              <div className="flex justify-between items-center mb-2">
+                <div className="text-sm font-medium text-gray-700">Select Curriculums</div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAll}
+                    className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors"
+                  >
+                    Select All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded hover:bg-gray-200 transition-colors"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              </div>
+              <input
+                type="text"
+                placeholder="Search curriculums..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            {/* Curriculums List */}
+            <div className="p-2">
+              {filtered.length > 0 ? (
+                filtered.map(curriculum => (
+                  <div
+                    key={curriculum.id}
+                    onClick={() => toggleCurriculum(curriculum)}
+                    className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-200 ${
+                      selectedCurriculums.some(c => c.id === curriculum.id)
+                        ? 'bg-green-50 border border-green-200'
+                        : 'hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className={`w-5 h-5 rounded border flex items-center justify-center transition-all ${
+                      selectedCurriculums.some(c => c.id === curriculum.id)
+                        ? 'bg-green-600 border-green-600'
+                        : 'border-gray-300'
+                    }`}>
+                      {selectedCurriculums.some(c => c.id === curriculum.id) && (
+                        <FiCheck className="text-white w-3 h-3" />
+                      )}
+                    </div>
+                    <FiBookOpen className={`${
+                      selectedCurriculums.some(c => c.id === curriculum.id)
+                        ? 'text-green-600'
+                        : 'text-gray-400'
+                    }`} />
+                    <div className="flex-1">
+                      <span className="text-gray-800 font-medium">{curriculum.name}</span>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${
+                          curriculum.active 
+                            ? 'bg-green-100 text-green-700' 
+                            : 'bg-gray-100 text-gray-600'
+                        }`}>
+                          {curriculum.active ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-3 text-gray-500 text-center">
+                  No curriculums found for
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Selected Curriculums Preview */}
+      {selectedCurriculums.length > 0 && (
+        <div className="mt-3">
+          <div className="flex flex-wrap gap-2">
+            {selectedCurriculums.map(curriculum => (
+              <div
+                key={curriculum.id}
+                className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-sm font-medium"
+              >
+                <FiBookOpen size={14} />
+                <span>{curriculum.name}</span>
+                <button
+                  type="button"
+                  onClick={() => toggleCurriculum(curriculum)}
+                  className="text-green-700 hover:text-green-900 ml-1"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // --- Modal Component ---
 const Modal = ({ isOpen, onClose, children, title }: { isOpen: boolean, onClose: () => void, children: React.ReactNode, title: string }) => {
   if (!isOpen) return null
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
-      <div className="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-scaleIn">
+    <div className="fixed inset-0 bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fadeIn">
+      <div className="relative bg-white border border-gray-200 rounded-2xl shadow-2xl w-[1400px] max-w-8xl max-h-[95vh] overflow-y-auto animate-scaleIn">
         <div className="sticky top-0 bg-white z-10 p-6 border-b border-gray-200 flex justify-between items-center rounded-t-2xl">
           <h2 className="text-2xl font-bold text-gray-800">{title}</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-red-500 transition-all duration-300 transform hover:scale-110">
@@ -41,6 +230,81 @@ const Modal = ({ isOpen, onClose, children, title }: { isOpen: boolean, onClose:
         </div>
         <div className="p-6">{children}</div>
       </div>
+    </div>
+  )
+}
+
+// --- Curriculum Select Component ---
+interface CurriculumSelectProps {
+  value: Curriculum | null
+  onChange: (curriculum: Curriculum) => void
+  curriculums: Curriculum[]
+}
+
+const CurriculumSelect: React.FC<CurriculumSelectProps> = ({ value, onChange, curriculums }) => {
+  const [search, setSearch] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const filtered = curriculums.filter(c => c.name.toLowerCase().includes(search.toLowerCase()))
+
+  console.log('📚 [CurriculumSelect] Component rendered')
+  console.log(`📚 [CurriculumSelect] Received curriculums: ${curriculums.length}`)
+  console.log(`📚 [CurriculumSelect] Selected curriculum: ${value ? value.name : 'None'}`)
+
+  return (
+    <div className="relative w-full">
+      <input
+        type="text"
+        value={value ? value.name : search}
+        placeholder="Select curriculum..."
+        onClick={() => setOpen(prev => !prev)}
+        onChange={e => {
+          setSearch(e.target.value)
+          setOpen(true)
+        }}
+        onFocus={() => setOpen(true)}
+        className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 bg-white text-gray-800 transition-all duration-300"
+      />
+      {open && (
+        <>
+          <div 
+            className="fixed inset-0 z-40" 
+            onClick={() => {
+              console.log('❌ [CurriculumSelect] Backdrop clicked, closing dropdown')
+              setOpen(false)
+            }}
+          />
+          <ul className="absolute z-50 bg-white border border-gray-200 rounded-xl mt-2 max-h-60 overflow-y-auto w-full shadow-2xl animate-fadeIn">
+            {filtered.length > 0 ? (
+              filtered.map(c => (
+                <li 
+                  key={c.id}
+                  onClick={() => {
+                    onChange(c)
+                    setOpen(false)
+                    setSearch('')
+                  }}
+                  className="flex items-center gap-3 p-3 hover:bg-green-50 cursor-pointer transition-all duration-200 border-b border-gray-100 last:border-b-0"
+                >
+                  <FiBookOpen className="text-green-600" />
+                  <div className="flex-1">
+                    <span className="text-gray-800 font-medium">{c.name}</span>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${c.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                        {c.active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))
+            ) : (
+              <li className="p-3 text-gray-500 text-center">
+                No results found for {search}
+              </li>
+            )}
+          </ul>
+        </>
+      )}
     </div>
   )
 }
@@ -64,62 +328,42 @@ const CountrySelect: React.FC<CountrySelectProps> = ({ value, onChange, countrie
 
   const filtered = countries.filter(c => c.name.toLowerCase().includes(search.toLowerCase()))
 
-  console.log('🌍 [CountrySelect] Component rendered')
-  console.log(`🌍 [CountrySelect] Received countries: ${countries.length}`)
-  console.log(`🌍 [CountrySelect] Selected country: ${value ? value.name : 'None'}`)
-  console.log(`🌍 [CountrySelect] Search term: "${search}"`)
-  console.log(`🌍 [CountrySelect] Filtered countries: ${filtered.length}`)
-
   return (
     <div className="relative w-full">
       <input
         type="text"
         value={value ? value.name : search}
         placeholder="Select country..."
-        onClick={() => {
-          console.log('📱 [CountrySelect] Input clicked')
-          setOpen(prev => !prev)
-        }}
+        onClick={() => setOpen(prev => !prev)}
         onChange={e => {
-          console.log(`⌨️ [CountrySelect] Search changed: "${e.target.value}"`)
           setSearch(e.target.value)
           setOpen(true)
         }}
-        onFocus={() => {
-          console.log('🎯 [CountrySelect] Input focused')
-          setOpen(true)
-        }}
+        onFocus={() => setOpen(true)}
         className="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:border-blue-500 bg-white text-gray-800 transition-all duration-300"
       />
       {open && (
         <>
           <div 
             className="fixed inset-0 z-40" 
-            onClick={() => {
-              console.log('❌ [CountrySelect] Backdrop clicked, closing dropdown')
-              setOpen(false)
-            }}
+            onClick={() => setOpen(false)}
           />
           <ul className="absolute z-50 bg-white border border-gray-200 rounded-xl mt-2 max-h-60 overflow-y-auto w-full shadow-2xl animate-fadeIn">
             {filtered.length > 0 ? (
-              filtered.map(c => {
-                console.log(`📍 [CountrySelect] Rendering country: ${c.name} (ID: ${c.id})`)
-                return (
-                  <li 
-                    key={c.id}
-                    onClick={() => {
-                      console.log(`✅ [CountrySelect] Country selected: ${c.name} (ID: ${c.id})`)
-                      onChange(c)
-                      setOpen(false)
-                      setSearch('')
-                    }}
-                    className="flex items-center gap-3 p-3 hover:bg-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 last:border-b-0"
-                  >
-                    {c.image && <img src={c.image} alt={c.name} className="w-6 h-4 object-contain rounded" />}
-                    <span className="text-gray-800">{c.name}</span>
-                  </li>
-                )
-              })
+              filtered.map(c => (
+                <li 
+                  key={c.id}
+                  onClick={() => {
+                    onChange(c)
+                    setOpen(false)
+                    setSearch('')
+                  }}
+                  className="flex items-center gap-3 p-3 hover:bg-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 last:border-b-0"
+                >
+                  {c.image && <img src={c.image} alt={c.name} className="w-6 h-4 object-contain rounded" />}
+                  <span className="text-gray-800">{c.name}</span>
+                </li>
+              ))
             ) : (
               <li className="p-3 text-gray-500 text-center">
                 No results found for {search}
@@ -142,16 +386,12 @@ const ToggleSwitch = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false)
 
-  console.log(`🔘 [ToggleSwitch] State: ${enabled ? 'ON' : 'OFF'}, Loading: ${isLoading}`)
-
   const handleToggle = async () => {
-    console.log(`🔄 [ToggleSwitch] Toggle clicked, current: ${enabled}, new: ${!enabled}`)
     setIsLoading(true)
     try {
       await onChange(!enabled)
-      console.log(`✅ [ToggleSwitch] Toggle successful`)
     } catch (error) {
-      console.error(`❌ [ToggleSwitch] Toggle failed:`, error)
+      console.error('Toggle failed:', error)
     } finally {
       setIsLoading(false)
     }
@@ -182,6 +422,7 @@ export default function StagesManagementPage() {
   console.log('🚀 [StagesManagementPage] Component mounted')
   
   const [stages, setStages] = useState<Stage[]>([])
+  const [curriculums, setCurriculums] = useState<Curriculum[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [sortField, setSortField] = useState<keyof Stage>('name')
   const [sortDirection, setSortDirection] = useState<'asc'|'desc'>('asc')
@@ -191,14 +432,16 @@ export default function StagesManagementPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [selectedCountry, setSelectedCountry] = useState<Country|null>(null)
   const [showFilters, setShowFilters] = useState(false)
+  const [selectedCurriculums, setSelectedCurriculums] = useState<Curriculum[]>([]) 
   const [filters, setFilters] = useState({
     country: '',
+    curriculum: '',
     active: '',
     minPosition: '',
     maxPosition: ''
   })
 
-  // جلب قائمة الدول للفلتر
+  // جلب قائمة الدول والمناهج للفلتر
   const [countries, setCountries] = useState<Country[]>([])
 
   const fetchStages = async () => {
@@ -237,11 +480,43 @@ export default function StagesManagementPage() {
     }
   }
 
+  const fetchCurriculums = async () => {
+    console.log('📚 [fetchCurriculums] Fetching curriculums...')
+    
+    try {
+      const res = await fetch(`${API_URL}/curriculum/index`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ 
+          filters: {active:true}, 
+          orderBy:'name', 
+          orderByDirection:'asc', 
+          perPage:300, 
+          paginate:true, 
+          delete:false 
+        })
+      })
+      
+      const data = await res.json()
+      console.log(`📚 [fetchCurriculums] Response data:`, data)
+      
+      if(data.status===200) {
+        console.log(`✅ [fetchCurriculums] Success! Found ${data.data?.length || 0} curriculums`)
+        setCurriculums(data.data || [])
+      } else {
+        console.error(`❌ [fetchCurriculums] Failed with status: ${data.status}`)
+      }
+    } catch(err) { 
+      console.error('🔥 [fetchCurriculums] Error:', err); 
+    }
+  }
+
   const getApiFilters = () => {
     console.log('🔍 [getApiFilters] Building filters...')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const apiFilters: any = {}
     if (filters.country) apiFilters.country_id = filters.country
+    if (filters.curriculum) apiFilters.curriculum_id = filters.curriculum
     if (filters.active !== '') apiFilters.active = filters.active
     if (filters.minPosition) apiFilters.postion_min = filters.minPosition
     if (filters.maxPosition) apiFilters.postion_max = filters.maxPosition
@@ -254,6 +529,7 @@ export default function StagesManagementPage() {
   useEffect(() => {
     console.log('🔄 [useEffect] Initial load started')
     fetchStages()
+    fetchCurriculums()
     
     // جلب الدول للفلتر
     console.log('🌍 [useEffect] Fetching countries...')
@@ -374,9 +650,10 @@ export default function StagesManagementPage() {
       const payload = {
         active: active ? 1 : 0,
         name: stageToUpdate.name,
-        postion: stageToUpdate.postion || 1,
-        country_id: stageToUpdate.country?.id
-      }
+        postion: stageToUpdate.postion || '',
+        country_id: stageToUpdate.country?.id,
+      curriculum_ids: stageToUpdate.curriculums?.map(c => c.id) 
+         }
 
       console.log(`🔘 [toggleStageActive] Payload:`, payload)
 
@@ -458,6 +735,7 @@ export default function StagesManagementPage() {
     console.log('➕ [openAddModal] Opening add modal')
     setEditingStage(null)
     setSelectedCountry(null)
+    setSelectedCurriculums([]) // تغيير هنا
     setFormFields([
       { key:'name', value:'', type:'text', enabled:true },
       { key:'postion', value:'1', type:'text', enabled:true },
@@ -468,9 +746,9 @@ export default function StagesManagementPage() {
 
   const openEditModal = (stage: Stage) => {
     console.log(`✏️ [openEditModal] Opening edit modal for stage ${stage.id}: ${stage.name}`)
-    console.log(`✏️ [openEditModal] Stage data:`, stage)
     setEditingStage(stage)
     setSelectedCountry(stage.country || null)
+    setSelectedCurriculums(stage.curriculum_ids || []) // تغيير هنا
     setFormFields([
       { key:'name', value:stage.name||'', type:'text', enabled:true },
       { key:'postion', value:stage.postion?.toString()||'1', type:'text', enabled:true },
@@ -478,6 +756,8 @@ export default function StagesManagementPage() {
     ])
     setIsModalOpen(true)
   }
+
+ 
 
   const closeModal = () => {
     console.log('❌ [closeModal] Closing modal')
@@ -510,6 +790,13 @@ export default function StagesManagementPage() {
       return 
     }
 
+      if(selectedCurriculums.length === 0) { 
+      console.error('❌ [handleSubmit] No curriculums selected')
+      toast.error('Please select at least one curriculum'); 
+      setIsSubmitting(false); 
+      return 
+    }
+
     console.log('📦 [handleSubmit] Building FormData...')
     const payload = new FormData()
     formFields.forEach(f=>{
@@ -517,8 +804,11 @@ export default function StagesManagementPage() {
       console.log(`📦 [handleSubmit] Adding field ${f.key}: ${f.value}`)
       payload.append(f.key, f.value)
     })
-    payload.append('country_id', selectedCountry.id.toString())
-    console.log(`📦 [handleSubmit] Adding country_id: ${selectedCountry.id}`)
+    payload.append('country_id', selectedCountry.id.toString()) // أضفت هنا
+    // append selected curriculum IDs before sending
+    selectedCurriculums.forEach((curriculum, index) => {
+      payload.append(`curriculum_ids[${index}]`, curriculum.id.toString())
+    })
 
     let success = false
     if(editingStage) {
@@ -528,7 +818,6 @@ export default function StagesManagementPage() {
       console.log(`➕ [handleSubmit] Creating new stage`)
       success = await createStage(payload)
     }
-
     setIsSubmitting(false)
     if(success){
       console.log('✅ [handleSubmit] Operation successful, refreshing stages')
@@ -563,6 +852,7 @@ export default function StagesManagementPage() {
 
   console.log(`📊 [StagesManagementPage] Total stages: ${sortedStages.length}`)
   console.log(`📊 [StagesManagementPage] Countries available: ${countries.length}`)
+  console.log(`📊 [StagesManagementPage] Curriculums available: ${curriculums.length}`)
 
   const handleSort = (field: keyof Stage) => {
     console.log(`⬆️ [handleSort] Sorting by ${field}, current: ${sortField}, direction: ${sortDirection}`)
@@ -591,6 +881,7 @@ export default function StagesManagementPage() {
     console.log('🔄 [resetFilters] Resetting all filters')
     setFilters({
       country: '',
+      curriculum: '',
       active: '',
       minPosition: '',
       maxPosition: ''
@@ -631,10 +922,7 @@ export default function StagesManagementPage() {
                 type="text" 
                 placeholder="Search by stage name..." 
                 value={searchTerm} 
-                onChange={e=>{
-                  console.log(`🔍 [Search] Value changed: "${e.target.value}"`)
-                  setSearchTerm(e.target.value)
-                }} 
+                onChange={e=>setSearchTerm(e.target.value)} 
                 className="bg-white border border-gray-300 text-gray-800 p-3 rounded-xl pl-12 focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-400 transition-all duration-300 w-80 focus:shadow-lg"
               />
             </div>
@@ -642,10 +930,7 @@ export default function StagesManagementPage() {
             {/* Filter Button */}
             <div className="relative">
               <button 
-                onClick={() => {
-                  console.log(`🔍 [FilterButton] Clicked, current: ${showFilters}, new: ${!showFilters}`)
-                  setShowFilters(!showFilters)
-                }}
+                onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center px-4 py-3 rounded-xl shadow-sm transition-all duration-300 ${
                   hasActiveFilters 
                     ? 'bg-blue-600 text-white shadow-blue-500/30' 
@@ -695,7 +980,7 @@ export default function StagesManagementPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-2 text-gray-700">Country</label>
                 <select
@@ -706,6 +991,20 @@ export default function StagesManagementPage() {
                   <option value="">All Countries</option>
                   {countries.map(country => (
                     <option key={country.id} value={country.id}>{country.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2 text-gray-700">Curriculum</label>
+                <select
+                  value={filters.curriculum}
+                  onChange={(e) => handleFilterChange('curriculum', e.target.value)}
+                  className="w-full bg-white border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-blue-500 transition-all duration-300 text-gray-800"
+                >
+                  <option value="">All Curriculums</option>
+                  {curriculums.map(curricula => (
+                    <option key={curricula.id} value={curricula.id}>{curricula.name}</option>
                   ))}
                 </select>
               </div>
@@ -757,23 +1056,24 @@ export default function StagesManagementPage() {
               <tr>
                 <th 
                   onClick={() => handleSort('name')} 
-                  className="cursor-pointer px-6 py-4 text-left font-semibold uppercase tracking-wider w-1/4 group transition-all duration-300 hover:bg-gray-100"
+                  className="cursor-pointer px-6 py-4 text-left font-semibold uppercase tracking-wider group transition-all duration-300 hover:bg-gray-100"
                 >
                   <div className="flex items-center gap-2">
                     <span>Stage Name</span>
                     {renderSortIcon('name')}
                   </div>
                 </th>
-                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider w-1/4">Country</th>
-                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider w-1/6">Position</th>
-                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider w-1/6">Status</th>
-                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider w-1/6">Actions</th>
+                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider">Country</th>
+                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider">Curriculum</th>
+                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider">Position</th>
+                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider">Status</th>
+                <th className="px-6 py-4 text-left font-semibold uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {sortedStages.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center">
+                  <td colSpan={6} className="px-6 py-12 text-center">
                     <div className="flex flex-col items-center justify-center text-gray-500">
                       <FiSearch size={48} className="mb-3 opacity-40" />
                       <p className="text-lg mb-1 font-medium">No stages found</p>
@@ -782,7 +1082,7 @@ export default function StagesManagementPage() {
                   </td>
                 </tr>
               ) : (
-                sortedStages.map((stage, index) => (
+                sortedStages.map((stage) => (
                   <tr 
                     key={stage.id} 
                     className="transition-all duration-300 hover:bg-blue-50 group"
@@ -795,9 +1095,26 @@ export default function StagesManagementPage() {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {stage.country?.image && (
-                          <img src={stage.country.image} alt={stage.country.name} className="w-6 h-4 object-cover rounded" />
+                          <img src={stage.country.image} alt={stage.country?.name} className="w-6 h-4 object-cover rounded" />
                         )}
                         <span className="text-gray-700">{stage.country?.name || '-'}</span>
+                      </div>
+                    </td>
+                                       <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex flex-col gap-1">
+                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                        {stage.curricula?.map((curriculas: any) => (
+                          <div 
+                            key={curriculas.id} 
+                            className="inline-flex items-center gap-1 bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-medium"
+                          >
+                            <FiBookOpen size={12} />
+                            {curriculas.name}
+                          </div>
+                        ))}
+                        {(!stage.curricula || stage.curricula.length === 0) && (
+                          <span className="text-gray-400 text-sm">-</span>
+                        )}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -848,6 +1165,16 @@ export default function StagesManagementPage() {
         {/* Modal */}
         <Modal isOpen={isModalOpen} onClose={closeModal} title={editingStage ? 'Edit Stage' : 'Add New Stage'}>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+
+               <div>
+              <label className="mb-2 block font-medium text-gray-700">Curriculums *</label>
+              <MultiCurriculumSelect 
+                selectedCurriculums={selectedCurriculums}
+                onChange={setSelectedCurriculums}
+                curriculums={curriculums} 
+              />
+            </div>
             {formFields.map(field=>(
               <div key={field.key} className="flex flex-col">
                 <label className="mb-2 font-medium text-gray-700 capitalize">
@@ -879,13 +1206,14 @@ export default function StagesManagementPage() {
             
             <div>
               <label className="mb-2 block font-medium text-gray-700">Country *</label>
-              {/* تمرير countries كميل هنا */}
               <CountrySelect 
                 value={selectedCountry} 
                 onChange={setSelectedCountry}
                 countries={countries} 
               />
             </div>
+
+                   
             
             <div className="flex gap-3 mt-6 pt-6 border-t border-gray-200">
               <button 

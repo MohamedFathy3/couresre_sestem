@@ -33,7 +33,9 @@ export default function Sidebar({
     { name: 'Lessons', icon: UserIcon, href: '/teacher/courses' },
     { name: 'Create Lessons', icon: UserIcon, href: '/teacher/create_course' },
     // { name: 'Withdraw money', icon: FiArrowDownCircle, href: '/teacher/money' },
-    { name: 'resources', icon: Library, href: '/teacher/library' },
+    { name: 'resources1', icon: Library, href: '/teacher/library' },
+    { name: 'resources2', icon: Library, href: '/teacher/resources' },
+    { name: 'resources3', icon: Library, href: '/teacher/resourcesLibrary' },
     // { name: 'Chat', icon: MessageCircle, href: '/teacher/showchat' },
     { name: 'Profile', icon: UserIcon, href: '/teacher/Profile' },
   ]

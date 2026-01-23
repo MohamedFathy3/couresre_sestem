@@ -264,7 +264,7 @@ const CourseModal = ({
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">Course Title *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Lesson Title *</label>
               <input
                 type="text"
                 name="title"
@@ -330,7 +330,7 @@ const CourseModal = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-700">Semester *</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Term *</label>
               <select
                 name="semester"
                 value={formData.semester}
@@ -338,9 +338,9 @@ const CourseModal = ({
                 className="w-full bg-white border border-gray-300 rounded-lg p-3 text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                 required
               >
-                <option value="one">First Semester</option>
-                <option value="two">Second Semester</option>
-                <option value="three">Third Semester</option>
+                <option value="one">Term 1</option>
+                <option value="two">Term 2</option>
+                <option value="three">Term 3</option>
               </select>
               {errors.semester && (
                 <p className="text-red-500 text-sm mt-1">{errors.semester.join(', ')}</p>
@@ -445,7 +445,7 @@ const CourseModal = ({
               )}
             </div>
 
-            <div className="md:col-span-2">
+            {/* <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-2 text-gray-700">What You Will Learn</label>
               <textarea
                 name="what_you_will_learn"
@@ -458,10 +458,10 @@ const CourseModal = ({
               {errors.what_you_will_learn && (
                 <p className="text-red-500 text-sm mt-1">{errors.what_you_will_learn.join(', ')}</p>
               )}
-            </div>
+            </div> */}
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">Course Image</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Lessons Image</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
@@ -523,7 +523,7 @@ const CourseModal = ({
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-2 text-gray-700">Course File</label>
+              <label className="block text-sm font-medium mb-2 text-gray-700">Lessons File</label>
               <div className="flex flex-col md:flex-row items-start gap-6">
                 <div className="flex-1">
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-blue-400 transition-colors duration-200">
@@ -573,7 +573,7 @@ const CourseModal = ({
                       <div className="flex items-center gap-2 mb-2">
                         {getFileIcon(course.file_path)}
                         <div className="flex-1">
-                          <p className="font-medium text-gray-800 text-sm">Current Course File</p>
+                          <p className="font-medium text-gray-800 text-sm">Current Lesson File</p>
                           <p className="text-xs text-gray-500">Previously uploaded</p>
                         </div>
                       </div>
@@ -685,7 +685,7 @@ export default function CoursesPage() {
         },
         body: JSON.stringify({
           ...body,
-          filters: {},
+          filters: {active:true},
           orderBy: "id",
           orderByDirection: "asc",
           perPage: 100,
@@ -708,15 +708,15 @@ export default function CoursesPage() {
 
   const semesterConfig: Record<string, { label: string; className: string }> = {
     one: {
-      label: 'First Semester',
+      label: 'Term 1',
       className: 'bg-purple-100 text-purple-800',
     },
     two: {
-      label: 'Second Semester',
+      label: 'Term 2',
       className: 'bg-pink-100 text-pink-800',
     },
     three: {
-      label: 'Third Semester',
+      label: 'Term 3',
       className: 'bg-blue-100 text-blue-800',
     },
   };
@@ -936,7 +936,7 @@ export default function CoursesPage() {
   const hasActiveFilters = Object.values(filters).some(value => value !== '')
 
   const handleDeleteCourse = async (courseId: number) => {
-    if (!confirm('Are you sure you want to delete this course?')) return
+    if (!confirm('Are you sure you want to delete this lesson?')) return
 
     try {
       const token = Cookies.get('teacher_token')

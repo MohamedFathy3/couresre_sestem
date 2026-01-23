@@ -171,10 +171,10 @@ export default function TeacherProfilePage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          filters: {},
+          filters: {active: true},
           orderBy: "name",
           orderByDirection: "asc",
-          perPage: 100,
+          perPage: 300,
           paginate: true,
           delete: false
         })
@@ -464,7 +464,7 @@ export default function TeacherProfilePage() {
             </div>
             
             <div className="text-right">
-              <div className="text-2xl font-bold text-green-600">{teacher?.total_income || 0} SAR</div>
+              <div className="text-2xl font-bold text-green-600">{teacher?.total_income || 0} AED</div>
               <div className="text-gray-600">Total Income</div>
             </div>
           </div>

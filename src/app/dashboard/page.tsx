@@ -231,7 +231,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
             { 
-              title: 'Total Students', 
+              title: 'Total Buyer', 
               value: dashboard_stats.total_students.toLocaleString(), 
               icon: '👨‍🎓', 
               change: dashboard_stats.students_change,
@@ -239,7 +239,7 @@ export default function DashboardPage() {
               borderColor: 'border-blue-200'
             },
             { 
-              title: 'Total Courses', 
+              title: 'Total lessons', 
               value: dashboard_stats.total_courses.toLocaleString(), 
               icon: '📚', 
               change: dashboard_stats.courses_change,
@@ -247,7 +247,7 @@ export default function DashboardPage() {
               borderColor: 'border-green-200'
             },
             { 
-              title: 'Total Instructors', 
+              title: 'Total Teachers', 
               value: dashboard_stats.total_instructors.toLocaleString(), 
               icon: '👨‍🏫', 
               change: dashboard_stats.instructors_change,
@@ -291,7 +291,7 @@ export default function DashboardPage() {
           {/* Bar Chart - Students & Revenue */}
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-800">Students & Revenue Growth</h2>
+              <h2 className="text-xl font-bold text-gray-800">Buyer & Revenue Growth</h2>
               <div className="flex space-x-2">
                 <button className="px-3 py-1 text-sm bg-blue-100 text-blue-600 rounded-lg font-medium border border-blue-200">
                   Monthly
@@ -372,7 +372,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Line Chart - Students & Courses */}
           <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">Students & Courses Progress</h2>
+            <h2 className="text-xl font-bold text-gray-800 mb-6">Buyer & Lessons Progress</h2>
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={lineChartData}>
@@ -451,18 +451,18 @@ export default function DashboardPage() {
         {/* Recent Courses Section */}
         <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-800">Recent Courses</h2>
+            <h2 className="text-xl font-bold text-gray-800">Recent lessons</h2>
             <div className="text-sm text-gray-500">
-              Total: {recent_courses.length} courses
+              Total: {recent_courses.length} lessons
             </div>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Course Name</th>
+                  <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">lessons Name</th>
                   <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Teacher</th>
-                  <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Students</th>
+                  <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Buyers</th>
                   <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Price</th>
                   <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Revenue</th>
                   <th className="text-left pb-4 px-6 text-sm font-semibold text-gray-600">Created</th>
@@ -477,7 +477,7 @@ export default function DashboardPage() {
                     <td className="py-4 px-6 text-gray-600">{course.teacher}</td>
                     <td className="py-4 px-6">
                       <span className="font-medium text-gray-800">{course.students}</span>
-                      <span className="text-gray-500 text-sm ml-1">students</span>
+                      <span className="text-gray-500 text-sm ml-1">buyers</span>
                     </td>
                     <td className="py-4 px-6">
                       <span className="font-medium text-green-600">
