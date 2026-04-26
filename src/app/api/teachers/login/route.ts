@@ -6,7 +6,6 @@ export async function POST(request: Request) {
   try {
     const { email, password } = await request.json()
     
-    console.log('🔐 Forwarding login request to backend...')
 
     // أولاً: الحصول على CSRF token
     const csrfResponse = await fetch(`${BACKEND_URL}/sanctum/csrf-cookie`, {
@@ -17,7 +16,6 @@ export async function POST(request: Request) {
       },
     })
 
-    console.log('🛡️ CSRF response status:', csrfResponse.status)
 
     // ثم: إرسال طلب تسجيل الدخول
     const loginResponse = await fetch(`${BACKEND_URL}/teachers/login`, {
@@ -31,7 +29,6 @@ export async function POST(request: Request) {
       body: JSON.stringify({ email, password }),
     })
 
-    console.log('📡 Backend login response status:', loginResponse.status)
 
     if (!loginResponse.ok) {
       const errorText = await loginResponse.text()
@@ -48,14 +45,12 @@ export async function POST(request: Request) {
     }
 
     const data = await loginResponse.json()
-    console.log('✅ Backend login success:', data)
 
     // نسخ cookies من الـ backend response
     const setCookieHeader = loginResponse.headers.get('set-cookie')
     const headers = new Headers()
 
     if (setCookieHeader) {
-      console.log('🍪 Setting cookies from backend:', setCookieHeader)
       headers.set('Set-Cookie', setCookieHeader)
     }
 

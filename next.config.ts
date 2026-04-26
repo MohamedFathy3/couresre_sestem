@@ -1,15 +1,16 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   images: {
     domains: ["westhors.dentin.cloud"],
   },
-  reactStrictMode: true,
+  experimental: {
+    proxyClientMaxBodySize: '50mb', // Increase limit for uploads
+  },
   async rewrites() {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://westhors.dentin.cloud/api/:path*', // عنوان الـ backend
+        destination: 'https://westhors.dentin.cloud/api/:path*',
       },
     ]
   },

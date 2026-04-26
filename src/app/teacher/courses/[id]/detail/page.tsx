@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { 
    FiSave, FiX, FiTrash2, FiPlus, FiFileText, 
   FiArrowLeft, FiEye, FiDownload, FiCalendar, FiClock, 
   FiPlay, FiExternalLink, FiYoutube, FiFilm, FiLink, 
-  FiBook 
+  FiBook, FiUpload 
 } from 'react-icons/fi'
 import { ToastContainer, toast } from 'react-toastify'
 import Link from 'next/link'
@@ -29,6 +30,10 @@ interface CourseDetail {
 interface FileWithPreview {
   file: File
   preview: string
+  progress?: number
+  status?: 'pending' | 'uploading' | 'success' | 'error'
+  speed?: string
+  remainingTime?: number
 }
 
 // الدوال المساعدة
@@ -91,8 +96,7 @@ const formatTimeForAPI = (time: string | null | undefined): string => {
 const handleZoomLink = (url: string, title: string) => {
   if (url.includes('zoom.us')) {
     window.open(url, '_blank', 'noopener,noreferrer')
-    toast.info('جاري فتح رابط Zoom في نافذة جديدة', {
-    })
+    toast.info('جاري فتح رابط Zoom في نافذة جديدة')
   } else {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
@@ -120,7 +124,6 @@ const VideoModal = ({
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-lg flex items-center justify-center z-50 p-4 animate-fadeIn">
       <div className="relative w-full max-w-6xl bg-white rounded-2xl overflow-hidden animate-scaleIn border border-gray-200 shadow-2xl">
-        {/* Header */}
         <div className="flex justify-between items-center p-6 bg-gradient-to-r from-blue-50 to-blue-100 border-b border-blue-200">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-600 rounded-lg">
@@ -145,7 +148,6 @@ const VideoModal = ({
           </button>
         </div>
         
-        {/* Content */}
         <div className="p-2 bg-gray-50">
           {isZoomLink ? (
             <div className="aspect-video bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg flex flex-col items-center justify-center p-8 border border-blue-200">
@@ -209,7 +211,6 @@ const VideoModal = ({
           )}
         </div>
 
-        {/* تفاصيل المحتوى */}
         <div className="p-6 bg-white border-t border-gray-200">
           <h4 className="text-lg font-semibold text-gray-800 mb-3">Content Details</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
@@ -275,7 +276,6 @@ const PDFModal = ({
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-lg flex items-center justify-center z-50 p-4 animate-fadeIn">
       <div className="relative w-full max-w-6xl bg-white rounded-2xl overflow-hidden animate-scaleIn border border-gray-200 shadow-2xl h-[90vh]">
-        {/* Header */}
         <div className="flex justify-between items-center p-6 bg-gradient-to-r from-red-50 to-red-100 border-b border-red-200">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-red-600 rounded-lg">
@@ -304,7 +304,6 @@ const PDFModal = ({
           </div>
         </div>
         
-        {/* PDF Content */}
         <div className="h-full bg-gray-50 p-4">
           <iframe
             src={pdfUrl}
@@ -332,6 +331,9 @@ export default function CourseDetailsPage() {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
   const [isPDFModalOpen, setIsPDFModalOpen] = useState(false)
   const [savingId, setSavingId] = useState<number | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [overallProgress, setOverallProgress] = useState(0)
+  const [uploadedFilePaths, setUploadedFilePaths] = useState<string[]>([])
   
   const [newDetail, setNewDetail] = useState({
     course_id: courseId || '',
@@ -345,6 +347,92 @@ export default function CourseDetailsPage() {
   })
   
   const API_URL = '/api'
+  const MAX_FILE_SIZE = 31 * 1024 * 1024 // 31 MB
+
+  // Function to upload file to server
+  const uploadFileToServer = async (file: File, detailId: number): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const formData = new FormData()
+      formData.append('file', file)
+      
+      const xhr = new XMLHttpRequest()
+      const startTime = Date.now()
+      
+      xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable) {
+          const percentComplete = Math.round((event.loaded / event.total) * 100)
+          
+          // حساب سرعة التحميل والوقت المتبقي
+          const elapsedTime = (Date.now() - startTime) / 1000 // seconds
+          const speed = event.loaded / elapsedTime // bytes/sec
+          const speedMBps = (speed / (1024 * 1024)).toFixed(1)
+          const remainingBytes = event.total - event.loaded
+          const remainingTime = Math.round(remainingBytes / speed)
+          
+          setNewDetail(prev => ({
+            ...prev,
+            file: prev.file.map(f => 
+              f.file === file ? { 
+                ...f, 
+                progress: percentComplete, 
+                status: 'uploading',
+                speed: speedMBps,
+                remainingTime: remainingTime
+              } : f
+            )
+          }))
+          
+          // حساب التقدم الإجمالي
+          setNewDetail(prev => {
+            const total = prev.file.reduce((acc, curr) => acc + (curr.progress || 0), 0)
+            const avgProgress = Math.round(total / prev.file.length)
+            setOverallProgress(avgProgress)
+            return prev
+          })
+        }
+      })
+      
+      xhr.addEventListener('load', () => {
+        if (xhr.status === 200) {
+          try {
+            const response = JSON.parse(xhr.responseText)
+            if (response.file_path) {
+              setNewDetail(prev => ({
+                ...prev,
+                file: prev.file.map(f => 
+                  f.file === file ? { ...f, status: 'success', progress: 100 } : f
+                )
+              }))
+              toast.success(`✅ تم رفع ${file.name} بنجاح`, {
+                autoClose: 2000
+              })
+              resolve(response.file_path)
+            } else {
+              reject(new Error('No file path returned'))
+            }
+          } catch (e) {
+            reject(e)
+          }
+        } else {
+          reject(new Error(`Upload failed with status ${xhr.status}`))
+        }
+      })
+      
+      xhr.addEventListener('error', () => {
+        setNewDetail(prev => ({
+          ...prev,
+          file: prev.file.map(f => 
+            f.file === file ? { ...f, status: 'error', progress: 0 } : f
+          )
+        }))
+        toast.error(`❌ فشل رفع ${file.name}`)
+        reject(new Error('Network error occurred'))
+      })
+      
+      xhr.open('POST', `${API_URL}/course-detail/${detailId}/upload-file`)
+      xhr.send(formData)
+    })
+  }
 
   // Event Handlers
   const handleOpenPDF = (pdfUrl: string, title: string) => {
@@ -389,12 +477,12 @@ export default function CourseDetailsPage() {
       
       if (data.status === 200) {
         setCourseDetails(data.data || [])
-        toast.success(` succes loadin data ${data.data?.length || 0}  `)
+        toast.success(`Successfully loaded data ${data.data?.length || 0}`)
       } else {
-        toast.error('    erreor loading data ')
+        toast.error('Error loading data')
       }
     } catch (err) {
-      toast.error(' erreor loading  details')
+      toast.error('Error loading details')
     } finally {
       setLoading(false)
     }
@@ -445,6 +533,12 @@ export default function CourseDetailsPage() {
       }
       
       if (editForm.fileToUpload instanceof File) {
+        // Check file size
+        if (editForm.fileToUpload.size > MAX_FILE_SIZE) {
+          toast.error(`File size exceeds ${MAX_FILE_SIZE / (1024 * 1024)} MB limit`)
+          setSavingId(null)
+          return
+        }
         payload.append('file', editForm.fileToUpload)
       }
 
@@ -456,14 +550,13 @@ export default function CourseDetailsPage() {
       const data = await res.json()
 
       if (data.message === "Course detail updated successfully") {
-        toast.success(' updated successfully ')
+        toast.success('Updated successfully')
         setEditingId(null)
         setEditForm({})
         setSavingId(null)
         fetchCourseDetails()
       } else {
         setSavingId(null)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Object.values(data.errors || {}).forEach((error: any) => {
           toast.error(error[0])
         })
@@ -492,15 +585,32 @@ export default function CourseDetailsPage() {
     
     try {
       if (!newDetail.title.trim()) {
-        toast.error(' title required ')
+        toast.error('Title required')
         return
       }
       
       if (newDetail.file.length === 0) {
-        toast.error(' file required ')
+        toast.error('File required')
         return
       }
       
+      // Check file sizes before uploading
+      for (const fileItem of newDetail.file) {
+        if (fileItem.file.size > MAX_FILE_SIZE) {
+          toast.error(`File "${fileItem.file.name}" exceeds ${MAX_FILE_SIZE / (1024 * 1024)} MB limit`)
+          if (submitBtn) {
+            submitBtn.disabled = false
+            submitBtn.innerHTML = '<span class="flex items-center gap-2"><FiPlus class="ml-2" /> إضافة التفصيل</span>'
+          }
+          return
+        }
+      }
+      
+      setUploading(true)
+      setOverallProgress(0)
+      setUploadedFilePaths([])
+      
+      // First, create the course detail without file
       const payload = new FormData()
       payload.append('course_id', newDetail.course_id)
       
@@ -516,43 +626,77 @@ export default function CourseDetailsPage() {
         payload.append('content_link', newDetail.content_link.trim())
       }
       
-      newDetail.file.forEach(file => {
-        payload.append('file', file.file)
-      })
-
-      const res = await fetch(`${API_URL}/course-detail`, {
+      // Create the detail first
+      const createRes = await fetch(`${API_URL}/course-detail`, {
         method: 'POST',
         body: payload
       })
       
-      const data = await res.json()
-
-      if (data.message === "Course detail added successfully") {
-        toast.success('  added successfully ')
-        
-        setShowAddForm(false)
-        setNewDetail({
-          course_id: courseId || '',
-          title: '',
-          description: '',
-          content_type: 'video',
-          content_link: '',
-          file: [],
-          session_date: '',
-          session_time: ''
-        })
-        
-        fetchCourseDetails()
-        
-      } else {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Object.values(data.errors || {}).forEach((error: any) => {
+      const createData = await createRes.json()
+      
+      if (createData.message !== "Course detail added successfully") {
+        Object.values(createData.errors || {}).forEach((error: any) => {
           toast.error(error[0])
         })
+        setUploading(false)
+        return
       }
+      
+      const newDetailId = createData.data?.id || createData.id
+      
+      if (!newDetailId) {
+        toast.error('Could not get detail ID after creation')
+        setUploading(false)
+        return
+      }
+      
+      // Now upload each file to the specific detail endpoint
+      const uploadedPaths: string[] = []
+      let hasError = false
+      
+      for (let i = 0; i < newDetail.file.length; i++) {
+        const fileItem = newDetail.file[i]
+        toast.info(`Uploading file ${i + 1}/${newDetail.file.length}: ${fileItem.file.name}`)
+        
+        try {
+          const filePath = await uploadFileToServer(fileItem.file, newDetailId)
+          uploadedPaths.push(filePath)
+          toast.success(`File uploaded: ${fileItem.file.name}`)
+        } catch (error) {
+          console.error('Upload error:', error)
+          toast.error(`Failed to upload: ${fileItem.file.name}`)
+          hasError = true
+          break
+        }
+      }
+      
+      if (hasError) {
+        toast.warning('Some files failed to upload. Please check and try again.')
+      } else {
+        toast.success(`Added successfully with ${uploadedPaths.length} file(s)`)
+      }
+      
+      setUploading(false)
+      setShowAddForm(false)
+      setNewDetail({
+        course_id: courseId || '',
+        title: '',
+        description: '',
+        content_type: 'video',
+        content_link: '',
+        file: [],
+        session_date: '',
+        session_time: ''
+      })
+      setOverallProgress(0)
+      setUploadedFilePaths([])
+      
+      fetchCourseDetails()
+      
     } catch (err) {
       console.error('Error adding detail:', err)
       toast.error('Error during adding')
+      setUploading(false)
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false
@@ -562,7 +706,7 @@ export default function CourseDetailsPage() {
   }
 
   const handleDelete = async (id: number) => {
-    if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟ ')) return
+    if (!confirm('هل أنت متأكد من حذف هذا التفصيل؟')) return
 
     try {
       toast.info('جاري حذف التفصيل...', {
@@ -598,7 +742,9 @@ export default function CourseDetailsPage() {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files).map(file => ({
         file,
-        preview: URL.createObjectURL(file)
+        preview: URL.createObjectURL(file),
+        progress: 0,
+        status: 'pending' as const
       }))
       setNewDetail({
         ...newDetail,
@@ -678,10 +824,10 @@ export default function CourseDetailsPage() {
                 </div>
                 <div>
                   <div className="text-gray-800 font-medium">
-                    {isPDF ? 'file PDF' : ' file'}
+                    {isPDF ? 'PDF File' : 'File'}
                   </div>
                   <div className={`text-sm ${isPDF ? 'text-red-600' : 'text-blue-600'}`}>
-             lessons
+                    Lessons
                   </div>
                 </div>
               </div>
@@ -693,16 +839,9 @@ export default function CourseDetailsPage() {
                       className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                     >
                       <FiEye />
-                      show
+                      Show
                     </button>
-                    <a
-                      href={detail.file_path}
-                      download
-                      className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
-                    >
-                      <FiDownload />
-                      downlaod
-                    </a>
+                   
                   </>
                 ) : (
                   <a
@@ -711,15 +850,15 @@ export default function CourseDetailsPage() {
                     className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105"
                   >
                     <FiDownload />
-                     dwonload file
+                    Download File
                   </a>
                 )}
               </div>
             </div>
             
             <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-              <span> type file: {fileExtension.toUpperCase()}</span>
-              <span>size: --</span>
+              <span>File Type: {fileExtension.toUpperCase()}</span>
+              <span>Size: --</span>
             </div>
           </div>
         )}
@@ -732,8 +871,8 @@ export default function CourseDetailsPage() {
                   <FiLink className="text-white text-xl" />
                 </div>
                 <div>
-                  <div className="text-gray-800 font-medium"> Zoom</div>
-                  <div className="text-purple-600 text-sm">  </div>
+                  <div className="text-gray-800 font-medium">Zoom</div>
+                  <div className="text-purple-600 text-sm"></div>
                 </div>
               </div>
               <button
@@ -756,7 +895,7 @@ export default function CourseDetailsPage() {
         <div className="p-6 bg-gray-50 min-h-screen flex items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mb-4"></div>
-            <div className="text-gray-600 text-lg"> LOADIN...</div>
+            <div className="text-gray-600 text-lg">LOADING...</div>
           </div>
         </div>
       </Layout>
@@ -787,7 +926,7 @@ export default function CourseDetailsPage() {
             className="inline-flex items-center bg-white hover:bg-gray-50 text-gray-700 px-6 py-3 rounded-2xl transition-all duration-300 transform hover:-translate-x-2 shadow-lg hover:shadow-xl border border-gray-200"
           >
             <FiArrowLeft className="ml-2" />
-           return to lessons
+            Return to Lessons
           </Link>
 
           <button 
@@ -795,25 +934,25 @@ export default function CourseDetailsPage() {
             className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-2xl flex items-center shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 font-semibold border border-blue-500"
           >
             <FiPlus className="ml-2" />
-           add detail
+            Add Detail
           </button>
         </div>
 
         <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-200">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-3xl font-bold text-gray-800">
-             SHOW DETAILS lessons
+              SHOW DETAILS LESSONS
             </h1>
             <div className="text-gray-600 bg-gray-100 px-4 py-2 rounded-xl border border-gray-300">
-              {courseDetails.length} items
+              {courseDetails.length} Items
             </div>
           </div>
 
           {courseDetails.length === 0 ? (
             <div className="text-center py-16 text-gray-500 bg-gray-50 rounded-2xl border border-gray-200">
               <div className="text-8xl mb-6 opacity-50">📚</div>
-              <p className="text-2xl mb-4">  no data  </p>
-              <p className="text-lg text-gray-400"> add datalist </p>
+              <p className="text-2xl mb-4">No Data</p>
+              <p className="text-lg text-gray-400">Add Data List</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -829,7 +968,7 @@ export default function CourseDetailsPage() {
                         value={editForm.title || ''}
                         onChange={(e) => setEditForm({...editForm, title: e.target.value})}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="address title"
+                        placeholder="Address Title"
                       />
                       
                       <textarea
@@ -837,7 +976,7 @@ export default function CourseDetailsPage() {
                         onChange={(e) => setEditForm({...editForm, description: e.target.value})}
                         rows={3}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="description (optional)"
+                        placeholder="Description (optional)"
                       />
                       
                       <input
@@ -845,7 +984,7 @@ export default function CourseDetailsPage() {
                         value={editForm.content_link || ''}
                         onChange={(e) => setEditForm({...editForm, content_link: e.target.value})}
                         className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                        placeholder="  content link (optional)"
+                        placeholder="Content Link (optional)"
                       />
                       
                       <div>
@@ -857,6 +996,10 @@ export default function CourseDetailsPage() {
                             type="file"
                             onChange={(e) => {
                               if (e.target.files && e.target.files[0]) {
+                                if (e.target.files[0].size > MAX_FILE_SIZE) {
+                                  toast.error(`File size exceeds ${MAX_FILE_SIZE / (1024 * 1024)} MB limit`)
+                                  return
+                                }
                                 setEditForm({
                                   ...editForm,
                                   fileToUpload: e.target.files[0]
@@ -867,7 +1010,7 @@ export default function CourseDetailsPage() {
                             accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
                           />
                           <p className="text-xs text-gray-500 mt-2">
-                            Supported formats: PDF, DOC, PPT, XLS, ZIP, RAR
+                            Supported formats: PDF, DOC, PPT, XLS, ZIP, RAR (Max {MAX_FILE_SIZE / (1024 * 1024)} MB)
                           </p>
                         </div>
                         
@@ -875,7 +1018,7 @@ export default function CourseDetailsPage() {
                           <div className="mt-2 bg-green-50 border border-green-200 rounded-lg p-3">
                             <div className="flex items-center gap-2">
                               <FiFileText className="text-green-600" />
-                              <span className="text-sm text-gray-700"> file:</span>
+                              <span className="text-sm text-gray-700">File:</span>
                               <a 
                                 href={detail.file_path} 
                                 target="_blank" 
@@ -922,11 +1065,10 @@ export default function CourseDetailsPage() {
                           {detail.title}
                         </h3>
                         <div className="flex gap-2">
-                      
                           <button
                             onClick={() => handleDelete(detail.id)}
                             className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110 bg-red-50 p-2 rounded-xl border border-red-200"
-                            title="delete detail"
+                            title="Delete Detail"
                           >
                             <FiTrash2 />
                           </button>
@@ -960,7 +1102,7 @@ export default function CourseDetailsPage() {
                           className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl mt-3 border border-red-500"
                         >
                           <FiPlay />
-                        show Video
+                          Show Video
                         </button>
                       )}
                       
@@ -970,7 +1112,7 @@ export default function CourseDetailsPage() {
                           className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white py-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl mt-3 border border-green-500"
                         >
                           <FiExternalLink />
-                          open link
+                          Open Link
                         </button>
                       )}
                     </>
@@ -985,7 +1127,7 @@ export default function CourseDetailsPage() {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fadeIn">
             <div className="bg-white rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-200 animate-scaleIn">
               <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
-                <h2 className="text-2xl font-bold text-gray-800"> Add New Detail </h2>
+                <h2 className="text-2xl font-bold text-gray-800">Add New Detail</h2>
                 <button 
                   onClick={() => setShowAddForm(false)} 
                   className="text-gray-500 hover:text-gray-700 transition-all duration-300 transform hover:rotate-90 p-2 rounded-full hover:bg-gray-100"
@@ -998,34 +1140,36 @@ export default function CourseDetailsPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
                     <span className="text-red-500 ml-1">*</span>
-                    title
+                    Title
                   </label>
                   <input
                     type="text"
                     value={newDetail.title}
                     onChange={(e) => setNewDetail({...newDetail, title: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="title (required)"
+                    placeholder="Title (required)"
                     required
+                    disabled={uploading}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    description (optional)
+                    Description (optional)
                   </label>
                   <textarea
                     value={newDetail.description}
                     onChange={(e) => setNewDetail({...newDetail, description: e.target.value})}
                     rows={3}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
-                    placeholder="description (optional)"
+                    placeholder="Description (optional)"
+                    disabled={uploading}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    content link (optional)
+                    Content Link (optional)
                   </label>
                   <input
                     type="url"
@@ -1033,6 +1177,7 @@ export default function CourseDetailsPage() {
                     onChange={(e) => setNewDetail({...newDetail, content_link: e.target.value})}
                     className="w-full bg-gray-50 border-2 border-gray-300 rounded-xl p-3 text-gray-800 placeholder-gray-400 focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
                     placeholder="https://example.com (optional)"
+                    disabled={uploading}
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     You can add a video link from YouTube or Vimeo or any platform (optional)
@@ -1055,7 +1200,9 @@ export default function CourseDetailsPage() {
                       </div>
                       <p className="text-gray-700 font-medium mb-1">Drag and drop your file here</p>
                       <p className="text-gray-500 text-sm">Or click to select from your device</p>
-                      <p className="text-xs text-gray-400 mt-2">Supports: PDF, DOC, DOCX, PPT, XLS, ZIP</p>
+                      <p className="text-xs text-gray-400 mt-2">
+                        Supports: PDF, DOC, DOCX, PPT, XLS, ZIP (Max {MAX_FILE_SIZE / (1024 * 1024)} MB)
+                      </p>
                     </div>
                     
                     <input
@@ -1064,58 +1211,111 @@ export default function CourseDetailsPage() {
                       className="w-full bg-white rounded-xl p-2 text-gray-800"
                       accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar"
                       required={newDetail.file.length === 0}
+                      disabled={uploading}
                     />
                     
                     {newDetail.file.length > 0 && (
                       <div className="mt-6">
-                        <p className="text-sm text-gray-600 mb-3 font-medium">Selected File:</p>
+                        <p className="text-sm text-gray-600 mb-3 font-medium">Selected Files:</p>
                         {newDetail.file.map((file, index) => (
-                          <div key={index} className="flex justify-between items-center bg-white p-4 rounded-lg border border-gray-300 mb-2 shadow-sm">
-                            <div className="flex items-center gap-3">
-                              <div className={`p-2 rounded-lg ${
-                                getFileExtension(file.file.name) === 'pdf' 
-                                  ? 'bg-red-100 text-red-600' 
-                                  : 'bg-blue-100 text-blue-600'
-                              }`}>
-                                {getFileExtension(file.file.name) === 'pdf' ? (
-                                  <FiBook size={20} />
-                                ) : (
-                                  <FiFileText size={20} />
-                                )}
+                          <div key={index} className="flex flex-col gap-2 mb-3">
+                            <div className="flex justify-between items-center bg-white p-4 rounded-lg border border-gray-300 shadow-sm">
+                              <div className="flex items-center gap-3 flex-1">
+                                <div className={`p-2 rounded-lg ${
+                                  getFileExtension(file.file.name) === 'pdf' 
+                                    ? 'bg-red-100 text-red-600' 
+                                    : 'bg-blue-100 text-blue-600'
+                                }`}>
+                                  {getFileExtension(file.file.name) === 'pdf' ? (
+                                    <FiBook size={20} />
+                                  ) : (
+                                    <FiFileText size={20} />
+                                  )}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex justify-between items-center">
+                                    <span className="text-gray-800 font-medium block">{file.file.name}</span>
+                                    <span className="text-gray-500 text-xs">
+                                      {(file.file.size / 1024 / 1024).toFixed(2)} MB
+                                    </span>
+                                  </div>
+                                  
+                                  {file.status === 'uploading' && (
+                                    <div className="mt-2">
+                                      <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                        <div 
+                                          className="bg-gradient-to-r from-blue-500 to-blue-600 h-full transition-all duration-300 rounded-full"
+                                          style={{ width: `${file.progress || 0}%` }}
+                                        />
+                                      </div>
+                                      <div className="flex justify-between text-xs mt-1">
+                                        <span className="text-blue-600">{file.progress}%</span>
+                                        <span className="text-gray-500">
+                                          {file.speed && `${file.speed} MB/s`}
+                                          {file.remainingTime && ` • ${file.remainingTime} ثانية`}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {file.status === 'success' && (
+                                    <div className="mt-1 text-green-600 text-xs flex items-center gap-1">
+                                      <span>✓</span> تم الرفع بنجاح
+                                    </div>
+                                  )}
+                                  
+                                  {file.status === 'error' && (
+                                    <div className="mt-1 text-red-600 text-xs flex items-center gap-1">
+                                      <span>✗</span> فشل الرفع
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                <span className="text-gray-800 font-medium block">{file.file.name}</span>
-                                <span className="text-gray-500 text-xs">
-                                  {(file.file.size / 1024 / 1024).toFixed(2)} MB
-                                </span>
-                              </div>
+                              
+                              {!uploading && file.status !== 'uploading' && (
+                                <button 
+                                  type="button" 
+                                  onClick={() => removeFile(index)}
+                                  className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110 bg-red-50 p-2 rounded-lg"
+                                >
+                                  <FiX size={16} />
+                                </button>
+                              )}
                             </div>
-                            <button 
-                              type="button" 
-                              onClick={() => removeFile(index)}
-                              className="text-red-600 hover:text-red-700 transition-all duration-300 transform hover:scale-110 bg-red-50 p-2 rounded-lg"
-                            >
-                              <FiX size={16} />
-                            </button>
                           </div>
                         ))}
                         
                         <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
                           <span className="text-sm text-gray-600">
-                            {newDetail.file.length} File
+                            {newDetail.file.length} File(s)
                           </span>
                           <span className="text-sm text-green-600 font-medium">
-                            ✓ File selected
+                            ✓ File(s) selected
                           </span>
                         </div>
                       </div>
                     )}
                   </div>
                   
-                  {newDetail.file.length === 0 && (
+                  {newDetail.file.length === 0 && !uploading && (
                     <p className="text-xs text-red-500 mt-2">
-                      ⚠️ Please upload at least one file.
+                      ⚠️ Please upload at least one file (Max {MAX_FILE_SIZE / (1024 * 1024)} MB).
                     </p>
+                  )}
+                  
+                  {uploading && (
+                    <div className="mt-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm text-gray-600">جاري رفع الملفات...</span>
+                        <span className="text-sm font-medium text-blue-600">{overallProgress}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div 
+                          className="bg-gradient-to-r from-blue-500 to-blue-600 h-full transition-all duration-300 rounded-full"
+                          style={{ width: `${overallProgress}%` }}
+                        />
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -1123,22 +1323,36 @@ export default function CourseDetailsPage() {
                   <button
                     type="submit"
                     className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-xl flex items-center transition-all duration-300 transform hover:-translate-y-1 shadow-lg hover:shadow-xl font-semibold border border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg"
-                    disabled={newDetail.title.trim() === '' || newDetail.file.length === 0}
+                    disabled={uploading || newDetail.title.trim() === '' || newDetail.file.length === 0}
                     id="submit-btn"
                   >
-                    <FiPlus className="ml-2" />
-                    Add Detail
+                    {uploading ? (
+                      <span className="flex items-center gap-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        جاري الرفع...
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-2">
+                        <FiUpload className="ml-2" />
+                        إضافة التفصيل
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      if (newDetail.file.length === 0 || window.confirm('Are you sure you want to cancel? All entered data will be lost.')) {
+                      if (uploading) {
+                        toast.warning('الرجاء الانتظار حتى اكتمال الرفع')
+                        return
+                      }
+                      if (newDetail.file.length === 0 || window.confirm('هل أنت متأكد من الإلغاء؟ سيتم فقدان جميع البيانات المدخلة.')) {
                         setShowAddForm(false)
                       }
                     }}
                     className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg border border-gray-300"
+                    disabled={uploading}
                   >
-                    cancel
+                    إلغاء
                   </button>
                 </div>
               </form>
