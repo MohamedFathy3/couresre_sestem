@@ -28,8 +28,8 @@ interface Course {
   what_you_will_learn: string
   created_at: string
   duration: string
-semester:string
-file_path:string
+  semester: string
+  file_path: string
   teacher: {
     id: number
     name: string
@@ -110,17 +110,14 @@ const VideoModal = ({ isOpen, onClose, videoUrl, title }: {
 function extractYouTubeID(url: string): string | null {
   if (!url) return null;
   
-  // لروابط YouTube العادية
   const standardRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
   const standardMatch = url.match(standardRegex);
   if (standardMatch) return standardMatch[1];
   
-  // لروابط YouTube Live
   const liveRegex = /youtube\.com\/live\/([^"&?\/\s]{11})/;
   const liveMatch = url.match(liveRegex);
   if (liveMatch) return liveMatch[1];
   
-  // لروابط YouTube مع معلمات
   const paramsRegex = /youtube\.com\/watch\?.*v=([^"&?\/\s]{11})/;
   const paramsMatch = url.match(paramsRegex);
   if (paramsMatch) return paramsMatch[1];
@@ -136,7 +133,6 @@ const renderCourseContent = (detail: Course['details'][0]) => {
 
   return (
     <div className="space-y-4 mt-4">
-      {/* محتوى Zoom */}
       {isZoom && detail.content_link && (
         <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-300 shadow-lg">
           <div className="flex items-center justify-between mb-4">
@@ -145,8 +141,8 @@ const renderCourseContent = (detail: Course['details'][0]) => {
                 <FiVideo className="text-white text-xl" />
               </div>
               <div>
-                <h4 className="text-gray-800 font-bold text-lg"   > Live Zoom session</h4>
-                <p className="text-blue-600 text-sm"   > Join the live session</p>
+                <h4 className="text-gray-800 font-bold text-lg">Live Zoom session</h4>
+                <p className="text-blue-600 text-sm">Join the live session</p>
               </div>
             </div>
             <button
@@ -154,7 +150,7 @@ const renderCourseContent = (detail: Course['details'][0]) => {
               className="bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 shadow-lg font-semibold"
             >
               <FiExternalLink />
-Join now
+              Join now
             </button>
           </div>
           
@@ -177,7 +173,6 @@ Join now
         </div>
       )}
 
-      {/* محتوى فيديو */}
       {isVideo && detail.content_link && (
         <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl overflow-hidden border-2 border-gray-300 shadow-lg">
           <div className="aspect-video bg-black">
@@ -199,7 +194,6 @@ Join now
         </div>
       )}
 
-      {/* ملفات مرفقة */}
       {hasFile && (
         <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 shadow-lg">
           <div className="flex items-center justify-between">
@@ -238,24 +232,30 @@ function getFileExtension(path: string): string {
   return path?.split('.').pop()?.toLowerCase() || 'file';
 }
 
-export default function CourseDetailsPage({ params }: { params: { id: string } }) {
+export default function CourseDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const [course, setCourse] = useState<Course | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedVideo, setSelectedVideo] = useState<{url: string, title: string} | null>(null)
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
   const API_URL = '/api';
 
+  // هنا التعديل الأساسي - نفك الـ Promise باستخدام React.use()
+  const unwrappedParams = React.use(params);
+  const courseId = unwrappedParams.id;
+
   const fetchCourseDetails = async () => {
+    if (!courseId) return;
+    
     try {
       const token = Cookies.get('teacher_token')
-      const res = await fetch(`${API_URL}/course/${params.id}`, {
+      const res = await fetch(`${API_URL}/course/${courseId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       const data = await res.json()
 
       if (data.status === 200) {
         setCourse(data.data)
-        toast.success(' success', {
+        toast.success('Success', {
           icon: <span>🎓</span>
         })
       } else {
@@ -267,21 +267,17 @@ export default function CourseDetailsPage({ params }: { params: { id: string } }
       setLoading(false)
     }
   }
-const ensureHttps = (url: string): string => {
-  if (!url) return '';
-  
-  // إذا الرابط بيبدأ بـ http:// غيرها لـ https://
-  if (url.startsWith('http://')) {
-    return url.replace('http://', 'https://');
-  }
-  
-  // إذا الرابط مش بيبدأ بـ http أو https، أضف https://
-  if (!url.startsWith('http')) {
-    return `https://${url}`;
-  }
-  
-  return url;
-};
+
+  const ensureHttps = (url: string): string => {
+    if (!url) return '';
+    if (url.startsWith('http://')) {
+      return url.replace('http://', 'https://');
+    }
+    if (!url.startsWith('http')) {
+      return `https://${url}`;
+    }
+    return url;
+  };
 
   const openVideoModal = (videoUrl: string, title: string) => {
     setSelectedVideo({ url: videoUrl, title })
@@ -289,11 +285,10 @@ const ensureHttps = (url: string): string => {
   }
 
   useEffect(() => {
-    const id = params?.id
-    if (id) {
+    if (courseId) {
       fetchCourseDetails()
     }
-  }, [params?.id])
+  }, [courseId])
 
   if (loading) {
     return (
@@ -301,7 +296,7 @@ const ensureHttps = (url: string): string => {
         <div className="p-6 bg-white min-h-screen flex items-center justify-center">
           <div className="flex flex-col items-center">
             <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mb-4"></div>
-            <div className="text-gray-700 text-lg"> loading...</div>
+            <div className="text-gray-700 text-lg">loading...</div>
           </div>
         </div>
       </Layout>
@@ -347,13 +342,12 @@ const ensureHttps = (url: string): string => {
           </Link>
 
           <div className="flex gap-3">
-           
-             <Link 
+            <Link 
               href={`/teacher/courses/${course.id}/students`}
               className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-3 rounded-2xl flex items-center transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl font-semibold"
             >
               <FiBook className="ml-2" />
-             Buyer
+              Buyer
             </Link>
             <Link 
               href={`/teacher/courses/${course.id}/detail`}
@@ -400,7 +394,6 @@ const ensureHttps = (url: string): string => {
                 </div>
               </div>
 
-              {/* Stats Cards */}
               <div className="flex gap-4 mt-4 lg:mt-0">
                 <div className="bg-white/80 backdrop-blur-lg rounded-2xl p-4 text-center border border-gray-300 min-w-24 transform hover:scale-105 transition-all duration-300">
                   <FiEye className="text-blue-500 text-2xl mx-auto mb-2" />
@@ -420,26 +413,6 @@ const ensureHttps = (url: string): string => {
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
           {/* Main Content - 3/4 width */}
           <div className="xl:col-span-3 space-y-8">
-            {/* What You'll Learn */}
-            {/* <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
-              <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-800">
-                <FiArrowRight className="ml-2 text-green-500" />
-                What You&lsquo;ll Learn in This Course
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {course.what_you_will_learn.split('\n').map((item, index) => (
-                  <div key={index} className="flex items-start group hover:transform hover:translate-x-2 transition-all duration-300">
-                    <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center ml-3 mt-1 flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-green-500/30">
-                      <FiArrowRight className="text-white text-sm" />
-                    </div>
-                    <span className="text-gray-600 group-hover:text-gray-800 transition-colors duration-300 leading-relaxed">
-                      {item.trim()}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div> */}
-
             {/* Course Content */}
             <div className="bg-white rounded-3xl p-8 animate-fadeIn border border-gray-200 shadow-2xl">
               <div className="flex justify-between items-center mb-8">
@@ -450,29 +423,29 @@ const ensureHttps = (url: string): string => {
                 </div>
               </div>
  
-        <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 mb-10 shadow-lg">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
-                <FiFileText className="text-white text-xl" />
-              </div>
-              <div>
-                <div className="text-gray-800 font-bold text-lg">lesson</div>
-                <div className="text-green-700 text-sm">
-                  {getFileExtension(course.file_path).toUpperCase()} File - You can download it now
+              <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-300 mb-10 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                      <FiFileText className="text-white text-xl" />
+                    </div>
+                    <div>
+                      <div className="text-gray-800 font-bold text-lg">lesson</div>
+                      <div className="text-green-700 text-sm">
+                        {getFileExtension(course.file_path).toUpperCase()} File - You can download it now
+                      </div>
+                    </div>
+                  </div>
+                  <a
+                    href={ensureHttps(course.file_path || '')}
+                    download
+                    className="bg-white hover:bg-gray-50 text-green-600 px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg border border-green-300"
+                  >
+                    <FiDownload />
+                    Download File
+                  </a>
                 </div>
               </div>
-            </div>
-        <a
-  href={ensureHttps(course.file_path || '')}
-  download
-  className="bg-white hover:bg-gray-50 text-green-600 px-5 py-3 rounded-xl flex items-center gap-2 transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg border border-green-300"
->
-  <FiDownload />
-  Download File
-</a>
-          </div>
-        </div>
      
               <div className="space-y-6">
                 {course.details.map((detail, index) => (
@@ -523,7 +496,6 @@ const ensureHttps = (url: string): string => {
                       </div>
                     </div>
 
-                    {/* عرض المحتوى حسب النوع */}
                     {renderCourseContent(detail)}
                   </div>
                 ))}
@@ -536,7 +508,7 @@ const ensureHttps = (url: string): string => {
             {/* Course Info Card */}
             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-3xl p-6 animate-slideUp border border-blue-200 shadow-2xl">
               <h2 className="text-xl font-bold mb-6 text-gray-800 border-b border-blue-300 pb-4">
-                📊 lesosn Information
+                📊 lesson Information
               </h2>
 
               <div className="space-y-5">
@@ -630,7 +602,7 @@ const ensureHttps = (url: string): string => {
                 >
                   <img 
                     src={course.image} 
-                    alt="الفيديو التعريفي"
+                    alt="Intro Video"
                     className="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center group-hover:bg-opacity-20 transition-all duration-300">

@@ -281,7 +281,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-gray-600 text-sm font-medium mb-2">Total Income</h2>
-                <p className="text-3xl font-bold text-gray-800">${teacher.total_income.toLocaleString()}</p>
+                <p className="text-3xl font-bold text-gray-800">{teacher.total_income.toLocaleString()}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <FiTrendingUp className="text-green-500 text-sm" />
                   <span className="text-green-600 text-sm font-medium">+18%</span>
@@ -435,13 +435,13 @@ export default function DashboardPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-2">
                           <FiDollarSign className="text-gray-400 text-sm" />
-                          <span className="text-gray-600">${course.course_income.toLocaleString()}</span>
+                          <span className="text-gray-600">{course.course_income.toLocaleString()}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-2">
                           <FiDollarSign className="text-green-500 text-sm" />
-                          <span className="text-green-600 font-semibold">${course.teacher_share.toLocaleString()}</span>
+                          <span className="text-green-600 font-semibold">{course.teacher_share.toLocaleString()}</span>
                         </div>
                       </td>
                     </tr>
